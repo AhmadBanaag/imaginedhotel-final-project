@@ -12,7 +12,6 @@
 <div class="mx-auto max-w-4xl space-y-6">
     <div class="flex items-center justify-between gap-4 print:hidden">
         <a href="{{ route('admin.payments.index') }}" class="text-sm font-semibold text-emerald-700 hover:underline">← Back to payment verification</a>
-        <button type="button" onclick="window.print()" class="rounded-xl bg-slate-900 px-3 py-2 text-sm font-semibold text-white transition duration-300 hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:ring-offset-2 active:scale-[0.98]"><i class="ri-printer-line" aria-hidden="true"></i> Print invoice</button>
     </div>
 
     <article class="space-y-8 rounded-2xl border border-slate-200 bg-white p-8 shadow-sm sm:p-12" aria-labelledby="invoice-number">

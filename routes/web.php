@@ -210,10 +210,13 @@ Route::prefix('admin')->name('admin.')->group(function () {
     // Payments & Invoice
     Route::middleware(['auth', 'can:verify-payments'])->group(function () {
         Route::get('/payments', function () {
-            $payments = \App\Models\Payment::with(['reservation', 'paymentMethod'])
+            $payments = \App\Models\Payment::with(['reservation.guest', 'paymentMethod'])
                 ->where('type', 'payment')->latest('id')->paginate(25);
+            $verifiedTotal = \App\Models\Payment::where('type', 'payment')->where('status', 'verified')->sum('amount');
+            $pendingCount = \App\Models\Payment::where('type', 'payment')->where('status', 'pending')->count();
+            $refundedTotal = \App\Models\Payment::where('type', 'refund')->sum('amount');
 
-            return view('admin.payments.index', compact('payments'));
+            return view('admin.payments.index', compact('payments', 'verifiedTotal', 'pendingCount', 'refundedTotal'));
         })->name('payments.index');
 
         Route::patch('/payments/{payment}/verify', function (\App\Models\Payment $payment) {
