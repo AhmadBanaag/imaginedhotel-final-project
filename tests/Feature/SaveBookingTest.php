@@ -10,8 +10,14 @@ it('saves a guest stay and rejects a second overlapping booking', function () {
         'check_in' => today()->addDay()->toDateString(), 'check_out' => today()->addDays(3)->toDateString(),
         'payment_method' => 'otc',
     ];
-    $this->post(route('reservations.store'), $data)->assertSessionHas('booking_status');
+    $response = $this->post(route('reservations.store'), $data)
+        ->assertRedirect(route('reservations.confirmation'))
+        ->assertSessionHas('confirmed_booking_id');
     $this->assertDatabaseHas('reservations', ['room_id' => 1, 'total_amount' => 1998]);
+    $this->get(route('reservations.confirmation'))
+        ->assertOk()
+        ->assertSee('Reservation recorded')
+        ->assertSee('Room 101');
     $this->post(route('reservations.store'), $data)->assertSessionHasErrors('room_type');
     $this->assertDatabaseCount('reservations', 1);
     $this->assertDatabaseCount('payments', 1);

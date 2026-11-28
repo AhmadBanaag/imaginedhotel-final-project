@@ -34,9 +34,8 @@ Route::get('/reservations/book', function () {
     return view('reservations.create');
 })->name('reservations.create');
 
-Route::get('/reservations/confirmed', function () {
-    return view('reservations.confirmation');
-})->name('reservations.confirmation');
+Route::get('/reservations/confirmed', [ReservationController::class, 'confirmation'])
+    ->name('reservations.confirmation');
 
 Route::get('/reservations/lookup', [ReservationController::class, 'lookup'])
     ->name('reservations.lookup');

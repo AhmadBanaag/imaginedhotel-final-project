@@ -11,6 +11,17 @@ use Illuminate\View\View;
 
 class ReservationController extends Controller
 {
+    public function confirmation(Request $request): View
+    {
+        $bookingId = $request->session()->get('confirmed_booking_id');
+        abort_unless($bookingId, 404);
+
+        $booking = Reservation::with(['guest', 'room.roomType', 'payments.paymentMethod'])
+            ->findOrFail($bookingId);
+
+        return view('reservations.confirmation', compact('booking'));
+    }
+
     public function lookup(): View
     {
         return view('reservations.lookup');
@@ -44,6 +55,7 @@ class ReservationController extends Controller
     {
         $booking = $service->book($request->validated(), $request->user()?->id);
 
-        return back()->with('booking_status', "Reservation {$booking->reservation_code} saved for {$booking->room->room_number}.");
+        return redirect()->route('reservations.confirmation')
+            ->with('confirmed_booking_id', $booking->id);
     }
 }
