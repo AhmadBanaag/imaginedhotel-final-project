@@ -7,6 +7,9 @@ it('returns a successful response for public pages', function (string $routeName
     'signin' => 'signin',
     'rooms index' => 'rooms.index',
     'reservation create' => 'reservations.create',
-    'reservation confirmation' => 'reservations.confirmation',
     'reservation lookup' => 'reservations.lookup',
 ]);
+
+it('requires a confirmed booking in session to view reservation confirmation', function () {
+    $this->get(route('reservations.confirmation'))->assertNotFound();
+});

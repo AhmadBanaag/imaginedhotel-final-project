@@ -2,106 +2,100 @@
 
 @section('confirmation-receipt')
 @include('components.navbar2')
-<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-    <!-- Success Banner -->
-    <div class="text-center mb-8">
-        <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center text-3xl mx-auto mb-4 shadow-2xs">
-            <i class="ri-checkbox-circle-line"></i>
+@php
+    $payment = $booking->payments->where('type', 'payment')->first();
+    $verifiedTotal = $booking->payments->where('type', 'payment')->where('status', 'verified')->sum('amount');
+    $balance = max(0, (float) $booking->total_amount - $verifiedTotal);
+@endphp
+<main class="mx-auto max-w-4xl px-4 pb-20 pt-24 sm:px-6 lg:px-8">
+    <header class="mb-8 text-center">
+        <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-3xl text-emerald-700">
+            <i class="ri-checkbox-circle-line" aria-hidden="true"></i>
         </div>
-        <h1 class="text-3xl font-extrabold text-slate-900 tracking-tight">Reservation Confirmed!</h1>
-        <p class="text-sm text-slate-500 mt-1">
-            Thank you! Your booking has been recorded. Please save your unique reservation code or print your official E-Receipt.
+        <h1 class="text-3xl font-semibold text-slate-900">Reservation recorded</h1>
+        <p class="mt-2 text-sm text-slate-600">
+            Save your reservation code. You will need it with your booking email to find this reservation later.
         </p>
-    </div>
+    </header>
 
-    <!-- Official Printable E-Receipt Card -->
-    <div class="bg-white rounded-3xl border border-slate-200 shadow-xl overflow-hidden mb-8" id="printableReceipt">
-        <!-- Receipt Top Header -->
-        <div class="bg-slate-900 text-white p-6 sm:p-8 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+    <section class="mb-8 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" id="printableConfirmation" aria-labelledby="confirmation-code">
+        <div class="flex flex-col items-start justify-between gap-4 bg-slate-900 p-6 text-white sm:flex-row sm:items-center sm:p-8">
             <div>
                 <div class="flex items-center gap-2">
-                    <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg">IH</div>
-                    <span class="text-xl font-bold tracking-tight">Imagined<span class="text-indigo-400">Hotel</span></span>
+                    <i class="ri-hotel-line text-3xl text-[#EDC92C]" aria-hidden="true"></i>
+                    <span class="text-xl font-semibold">ImaginedHotel</span>
                 </div>
-                <p class="text-xs text-slate-400 mt-1">Official Hotel Electronic Receipt &amp; Booking Record</p>
+                <p class="mt-1 text-xs text-slate-400">Booking confirmation</p>
             </div>
             <div class="text-left sm:text-right">
-                <span class="text-[10px] uppercase font-bold tracking-wider text-slate-400 block">Reservation Code</span>
-                <span class="text-xl font-mono font-bold text-amber-400 tracking-wider">IH-2026-8492</span>
+                <span class="block text-xs font-medium uppercase tracking-wider text-slate-400">Reservation code</span>
+                <span id="confirmation-code" class="mt-1 block font-mono text-xl font-semibold tracking-wider text-amber-400">{{ $booking->reservation_code }}</span>
             </div>
         </div>
 
-        <!-- Receipt Body Details -->
-        <div class="p-6 sm:p-8 space-y-6">
-            <!-- Guest & Booking Summary Grid -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 pb-6 border-b border-slate-100 text-xs">
+        <div class="space-y-8 p-6 sm:p-8">
+            <dl class="grid grid-cols-1 gap-6 sm:grid-cols-2">
                 <div>
-                    <span class="text-slate-400 block mb-0.5">Guest Name</span>
-                    <strong class="text-slate-900 font-semibold">{{ request('first_name', 'Juan') }} {{ request('last_name', 'Dela Cruz') }}</strong>
+                    <dt class="text-sm text-slate-500">Guest</dt>
+                    <dd class="mt-1 text-base font-medium text-slate-900">{{ $booking->guest->first_name }} {{ $booking->guest->last_name }}</dd>
                 </div>
                 <div>
-                    <span class="text-slate-400 block mb-0.5">Contact Email</span>
-                    <strong class="text-slate-900 font-semibold">{{ request('email', 'guest@example.com') }}</strong>
+                    <dt class="text-sm text-slate-500">Booking email</dt>
+                    <dd class="mt-1 text-base font-medium text-slate-900">{{ $booking->guest->email }}</dd>
                 </div>
                 <div>
-                    <span class="text-slate-400 block mb-0.5">Stay Dates</span>
-                    <strong class="text-slate-900 font-semibold">{{ request('check_in', date('M d, Y')) }} &rarr; {{ request('check_out', date('M d, Y', strtotime('+1 day'))) }}</strong>
+                    <dt class="text-sm text-slate-500">Stay dates</dt>
+                    <dd class="mt-1 text-base font-medium text-slate-900">{{ \Illuminate\Support\Carbon::parse($booking->check_in_date)->format('M j, Y') }} → {{ \Illuminate\Support\Carbon::parse($booking->check_out_date)->format('M j, Y') }}</dd>
                 </div>
                 <div>
-                    <span class="text-slate-400 block mb-0.5">Assigned Room</span>
-                    <strong class="text-indigo-600 font-semibold uppercase">{{ request('room_type', 'Single') }} Room (Unit 104)</strong>
+                    <dt class="text-sm text-slate-500">Assigned room</dt>
+                    <dd class="mt-1 text-base font-medium text-slate-900">{{ $booking->room->room_number }} · {{ $booking->room->roomType->name }}</dd>
                 </div>
+            </dl>
+
+            <div class="rounded-xl bg-slate-50 p-4">
+                <h2 class="text-base font-semibold text-slate-900">Payment summary</h2>
+                <dl class="mt-3 space-y-3 text-sm">
+                    <div class="flex justify-between gap-4">
+                        <dt class="text-slate-600">Stay total</dt>
+                        <dd class="font-medium text-slate-900">₱{{ number_format($booking->total_amount, 2) }}</dd>
+                    </div>
+                    <div class="flex justify-between gap-4">
+                        <dt class="text-slate-600">Payment method</dt>
+                        <dd class="font-medium text-slate-900">{{ $payment?->paymentMethod?->name ?? 'Not recorded' }}</dd>
+                    </div>
+                    <div class="flex justify-between gap-4">
+                        <dt class="text-slate-600">Submitted amount</dt>
+                        <dd class="font-medium text-slate-900">₱{{ number_format($payment?->amount ?? 0, 2) }}</dd>
+                    </div>
+                    <div class="flex justify-between gap-4">
+                        <dt class="text-slate-600">Verification status</dt>
+                        <dd class="font-medium capitalize text-slate-900">{{ $payment?->status ?? 'not recorded' }}</dd>
+                    </div>
+                    <div class="flex justify-between gap-4">
+                        <dt class="text-slate-600">Remaining balance</dt>
+                        <dd class="font-medium text-slate-900">₱{{ number_format($balance, 2) }}</dd>
+                    </div>
+                </dl>
             </div>
 
-            <!-- Payment Breakdown Table -->
-            <div>
-                <h4 class="text-xs font-bold uppercase text-slate-500 mb-3 tracking-wider">Payment Breakdown</h4>
-                <div class="bg-slate-50 rounded-xl p-4 border border-slate-100 space-y-2 text-xs">
-                    <div class="flex justify-between">
-                        <span class="text-slate-600">Room Rate (1 Night)</span>
-                        <span class="font-semibold text-slate-900">
-                            ₱{{ request('room_type') == 'deluxe' ? '4,999' : (request('room_type') == 'family' ? '2,999' : (request('room_type') == 'double' ? '1,999' : '999')) }}
-                        </span>
-                    </div>
-                    <div class="flex justify-between">
-                        <span class="text-slate-600">Selected Payment Method</span>
-                        <span class="font-semibold text-slate-900 uppercase">{{ request('payment_method') == 'ewallet' ? 'E-Wallet QR (Verified)' : 'Over The Counter (50% Deposit)' }}</span>
-                    </div>
-                    <div class="flex justify-between text-emerald-700 font-semibold">
-                        <span>Amount Paid / Deposited</span>
-                        <span>
-                            ₱{{ request('payment_method') == 'ewallet' ? (request('room_type') == 'deluxe' ? '4,999' : (request('room_type') == 'family' ? '2,999' : (request('room_type') == 'double' ? '1,999' : '999'))) : (request('room_type') == 'deluxe' ? '2,500' : (request('room_type') == 'family' ? '1,500' : (request('room_type') == 'double' ? '1,000' : '500'))) }}
-                        </span>
-                    </div>
-                    <div class="flex justify-between text-slate-600">
-                        <span>Balance Payable Upon Check-in</span>
-                        <span>
-                            ₱{{ request('payment_method') == 'ewallet' ? '0.00' : (request('room_type') == 'deluxe' ? '2,499' : (request('room_type') == 'family' ? '1,499' : (request('room_type') == 'double' ? '999' : '499'))) }}
-                        </span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Policy & Notes -->
-            <div class="text-[11px] text-slate-500 space-y-1 bg-amber-50/50 p-4 rounded-xl border border-amber-100">
-                <p><strong>Check-in Time:</strong> 2:00 PM | <strong>Check-out Time:</strong> 12:00 PM</p>
-                <p><strong>Cancellation Terms:</strong> In accordance with hotel policy, cancellations incur a 20% processing deduction from the deposited amount.</p>
-                <p><strong>Location:</strong> ImaginedHotel Reception, UICTO, USM, Kabacan.</p>
+            <div class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
+                <p><strong>Check in:</strong> 2:00 PM · <strong>Check out:</strong> 12:00 PM</p>
+                <p class="mt-1">Cancellation refunds deduct 20% from verified payments.</p>
             </div>
         </div>
 
-        <!-- Receipt Footer Buttons -->
-        <div class="bg-slate-50 px-6 sm:px-8 py-4 border-t border-slate-100 flex flex-wrap justify-between items-center gap-3">
-            <span class="text-xs text-slate-500">Issued on {{ date('F d, Y h:i A') }}</span>
+        <footer class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-slate-50 px-6 py-4 sm:px-8">
+            <span class="text-xs text-slate-500">Recorded {{ $booking->created_at->timezone('Asia/Manila')->format('M j, Y g:i A') }} PHT</span>
             <div class="flex gap-2">
-                <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5 transition">
-                    <i class="ri-printer-line"></i> Print E-Receipt
+                <button onclick="window.print()" class="flex items-center gap-2 rounded-xl bg-slate-900 px-3 py-2 text-sm font-semibold text-white transition duration-300 hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:ring-offset-2 active:scale-[0.98]">
+                    <i class="ri-printer-line" aria-hidden="true"></i> Print confirmation
                 </button>
-                <a href="{{ route('landing') }}" class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-semibold transition">
-                    Back to Hotel
+                <a href="{{ route('reservations.lookup') }}" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition duration-300 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-slate-600 focus:ring-offset-2 active:scale-[0.98]">
+                    Find booking
                 </a>
             </div>
-        </div>
-    </div>
-</div>
+        </footer>
+    </section>
+</main>
 @endsection
