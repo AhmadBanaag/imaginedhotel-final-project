@@ -181,7 +181,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         }
 
         $rooms = Room::with('roomType')->get();
-        $reservations = \App\Models\Reservation::with(['guest', 'room.roomType'])->latest()->take(10)->get();
+        $reservations = \App\Models\Reservation::with(['guest', 'room.roomType', 'payments.paymentMethod'])
+            ->latest('id')->take(10)->get();
 
         return view('admin.dashboard', compact('rooms', 'reservations', 'viewTotals', 'ranges', 'days'));
     })->name('dashboard');

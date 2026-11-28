@@ -10,7 +10,7 @@
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs flex items-center justify-between">
             <div>
                 <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider block">Total Rooms</span>
-                <span class="text-2xl font-bold text-slate-900 mt-1 block">31 Rooms</span>
+                <span class="text-2xl font-bold text-slate-900 mt-1 block">{{ $rooms->count() }} Rooms</span>
             </div>
             <div class="w-12 h-12 rounded-xl bg-gray-400/10 text-black flex items-center justify-center text-2xl shrink-0">
                 <i class="ri-hotel-bed-line"></i>
@@ -21,7 +21,7 @@
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs flex items-center justify-between">
             <div>
                 <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider block">Available Rooms</span>
-                <span class="text-2xl font-bold text-emerald-600 mt-1 block">15 Rooms</span>
+                <span class="text-2xl font-bold text-emerald-600 mt-1 block">{{ $rooms->where('status', 'available')->count() }} Rooms</span>
             </div>
             <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-2xl shrink-0">
                 <i class="ri-checkbox-circle-line"></i>
@@ -32,7 +32,7 @@
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs flex items-center justify-between">
             <div>
                 <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider block">Booked Rooms</span>
-                <span class="text-2xl font-bold text-blue-600 mt-1 block">10 Rooms</span>
+                <span class="text-2xl font-bold text-blue-600 mt-1 block">{{ $rooms->where('status', 'booked')->count() }} Rooms</span>
             </div>
             <div class="w-12 h-12 rounded-xl bg-blue-600/10 text-blue-600 flex items-center justify-center text-2xl shrink-0">
                 <i class="ri-user-shared-line"></i>
@@ -43,7 +43,7 @@
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs flex items-center justify-between">
             <div>
                 <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider block">Unavailable Rooms</span>
-                <span class="text-2xl font-bold text-red-500 mt-1 block">6 Rooms</span>
+                <span class="text-2xl font-bold text-red-500 mt-1 block">{{ $rooms->where('status', 'unavailable')->count() }} Rooms</span>
             </div>
             <div class="w-12 h-12 rounded-xl bg-red-50 text-red-500 flex items-center justify-center text-2xl shrink-0">
                 <i class="ri-tools-line"></i>
@@ -73,41 +73,24 @@
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100 text-slate-700">
-                        <!-- Row 1: Expected Arrival -->
-                        <tr class="hover:bg-slate-50/80 transition">
-                            <td class="py-3.5 px-5 font-mono font-bold text-[#06923E]">IH-2026-8492</td>
-                            <td class="py-3.5 px-5 font-semibold text-slate-900">Juan Dela Cruz</td>
-                            <td class="py-3.5 px-5">Double-bed (Unit 205)</td>
-                            <td class="py-3.5 px-5">{{ date('M d, Y') }} (Today)</td>
-                            <td class="py-3.5 px-5">{{ date('M d, Y') }} (Today)</td>
-                            <td class="py-3.5 px-5">
-                                <span class="text-emerald-700 font-semibold">50% Paid (₱1,000)</span>
-                                <span class="block text-[10px] text-slate-400">Bal: ₱999 due</span>
-                            </td>
-                            <td class="py-3.5 px-5">
-                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">
-                                    Pending Check-in
-                                </span>
-                            </td>
-                        </tr>
-
-                        <!-- Row 2: Currently Checked In -->
-                        <tr class="hover:bg-slate-50/80 transition">
-                            <td class="py-3.5 px-5 font-mono font-bold text-[#06923E]">IH-2026-7911</td>
-                            <td class="py-3.5 px-5 font-semibold text-slate-900">Maria Santos</td>
-                            <td class="py-3.5 px-5">Family Room (Unit 301)</td>
-                            <td class="py-3.5 px-5">Nov 21 &rarr; Today</td>
-                            <td class="py-3.5 px-5">{{ date('M d, Y') }} (Today)</td>
-                            <td class="py-3.5 px-5">
-                                <span class="text-emerald-700 font-semibold">Fully Settled</span>
-                                <span class="block text-[10px] text-slate-400">E-Wallet QR (₱2,999)</span>
-                            </td>
-                            <td class="py-3.5 px-5">
-                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
-                                    Checked In
-                                </span>
-                            </td>
-                        </tr>
+                        @forelse($reservations as $booking)
+                            @php
+                                $payment = $booking->payments->where('type', 'payment')->first();
+                                $verifiedTotal = $booking->payments->where('type', 'payment')->where('status', 'verified')->sum('amount');
+                                $balance = max(0, (float) $booking->total_amount - $verifiedTotal);
+                            @endphp
+                            <tr class="transition hover:bg-slate-50">
+                                <td class="px-5 py-4"><a href="{{ route('admin.reservations.show', $booking) }}" class="font-mono font-semibold text-emerald-700 hover:underline">{{ $booking->reservation_code }}</a></td>
+                                <td class="px-5 py-4 font-medium text-slate-900">{{ $booking->guest->first_name }} {{ $booking->guest->last_name }}</td>
+                                <td class="px-5 py-4">{{ $booking->room->roomType->name }}<span class="block text-xs text-slate-500">{{ $booking->room->room_number }}</span></td>
+                                <td class="px-5 py-4">{{ \Illuminate\Support\Carbon::parse($booking->check_in_date)->format('M j, Y') }}</td>
+                                <td class="px-5 py-4">{{ \Illuminate\Support\Carbon::parse($booking->check_out_date)->format('M j, Y') }}</td>
+                                <td class="px-5 py-4"><span class="font-medium text-slate-900">{{ $payment?->paymentMethod?->name ?? 'No payment' }} · <span class="capitalize">{{ $payment?->status ?? 'not recorded' }}</span></span><span class="block text-xs text-slate-500">Verified ₱{{ number_format($verifiedTotal, 2) }} · Balance ₱{{ number_format($balance, 2) }}</span></td>
+                                <td class="px-5 py-4"><span class="rounded-full bg-slate-100 px-2 py-1 text-xs font-semibold capitalize text-slate-700">{{ str_replace('_', ' ', $booking->status) }}</span></td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="7" class="px-5 py-12 text-center text-sm text-slate-500">No reservations have been recorded.</td></tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>

@@ -14,10 +14,16 @@ it('saves a guest stay and rejects a second overlapping booking', function () {
         ->assertRedirect(route('reservations.confirmation'))
         ->assertSessionHas('confirmed_booking_id');
     $this->assertDatabaseHas('reservations', ['room_id' => 1, 'total_amount' => 1998]);
+    $booking = \App\Models\Reservation::sole();
     $this->get(route('reservations.confirmation'))
         ->assertOk()
         ->assertSee('Reservation recorded')
         ->assertSee('Room 101');
+    $this->get(route('admin.dashboard'))
+        ->assertOk()
+        ->assertSee($booking->reservation_code)
+        ->assertSee('Test Guest')
+        ->assertDontSee('Juan Dela Cruz');
     $this->post(route('reservations.store'), $data)->assertSessionHasErrors('room_type');
     $this->assertDatabaseCount('reservations', 1);
     $this->assertDatabaseCount('payments', 1);
