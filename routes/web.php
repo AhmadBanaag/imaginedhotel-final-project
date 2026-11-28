@@ -17,14 +17,10 @@ Route::get('/signin', function () {
     return view('signin');
 })->name('signin');
 
-// Rooms Catalog & Detail (Open to all guests)
+// Rooms Catalog (Open to all guests)
 Route::get('/rooms', function () {
     return view('rooms.index');
 })->name('rooms.index');
-
-Route::get('/rooms/{id}', function ($id) {
-    return view('rooms.show', ['type' => $id]);
-})->name('rooms.show');
 
 // Reservation Booking Flow
 Route::post('/reservations', [ReservationController::class, 'store'])
@@ -78,7 +74,6 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-    Route::get('/myprofile', [ProfileController::class, 'myProfile'])->name('profile.myProfile');
 
     // Guest Portal
     Route::prefix('guest')->name('guest.')->group(function () {
@@ -145,7 +140,7 @@ Route::middleware('auth')->group(function () {
 
 /*
 |--------------------------------------------------------------------------
-| Admin & Receptionist Backoffice Routes
+| Admin Backoffice Routes
 |--------------------------------------------------------------------------
 */
 
@@ -187,21 +182,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         return view('admin.dashboard', compact('rooms', 'reservations', 'viewTotals', 'ranges', 'days'));
     })->name('dashboard');
     // Room Inventory
-    // dummy routes
-    // Route::get('/rooms', function () {
-    //     return view('admin.rooms.index');
-    // })->name('rooms.index');
-    
-    // this is redundant and can cause issue since they are first before below i created
-    // Route::get('/rooms', function () {
-    //     return view('admin.rooms.index');
-    // })->name('rooms.index');
-
-    // Route::get('/rooms/create', function () {
-    //     return view('admin.rooms.create');
-    // })->name('rooms.create');
-
-    Route::resource('rooms', App\Http\Controllers\Admin\RoomController::class);  // to link to the admin room controller
+    Route::resource('rooms', App\Http\Controllers\Admin\RoomController::class);
 
 
     // Categories & Rates
@@ -214,7 +195,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         ->name('reservations.index');
 
     Route::get('/reservations/create', function () {
-        return view('reservations.create');
+        return view('admin.reservations.create');
     })->name('reservations.create');
 
     Route::get('/reservations/{reservation}', [App\Http\Controllers\Admin\ReservationController::class, 'show'])
@@ -255,14 +236,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/audit-trails', function () {
         return view('admin.audit-trails.index');
     })->name('audit-trails.index');
-    //goneeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
-    // // User Management
-    // Route::get('/users', function () {
-    //     return view('admin.users.index');
-    // })->name('users.index');
-    //this is the new one: to link to the admin user controller
+    // User Management
     Route::get('/users', [App\Http\Controllers\Admin\UserController::class, 'index'])->name('users.index');
-    //is it connected properly??????????????????
     Route::patch('/users/{id}/toggle-status', [App\Http\Controllers\Admin\UserController::class, 'toggleStatus'])->name('users.toggle-status');
     
 
