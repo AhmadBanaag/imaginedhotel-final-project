@@ -92,3 +92,23 @@ it('finds a reservation only when its code and guest email match', function () {
         'email' => 'wrong@example.test',
     ])->assertOk()->assertSee('No reservation matched');
 });
+
+it('allows only active admin staff to confirm a paid pending reservation', function () {
+    $this->seed(ImaginedHotelInitialSeeder::class);
+    $this->post(route('reservations.store'), [
+        'room_type' => 'single', 'first_name' => 'Confirm', 'last_name' => 'Guest',
+        'email' => 'confirm@example.test', 'phone_number' => '09170000000',
+        'check_in' => today()->addDay()->toDateString(), 'check_out' => today()->addDays(2)->toDateString(),
+        'payment_method' => 'ewallet', 'ref_number' => 'CONFIRM-TEST-1',
+    ])->assertSessionHasNoErrors();
+    $booking = \App\Models\Reservation::sole();
+    $booking->payments()->update(['status' => 'verified']);
+    $url = route('admin.reservations.confirm', $booking);
+    $customer = \App\Models\User::factory()->create(['role_id' => 3, 'is_active' => true]);
+    $this->actingAs($customer)->patch($url)->assertForbidden();
+    $admin = \App\Models\User::factory()->create(['role_id' => 1, 'is_active' => true]);
+    $this->actingAs($admin)->patch($url, ['confirmation_remarks' => 'Payment checked.'])
+        ->assertRedirect(route('admin.reservations.show', $booking));
+    expect($booking->refresh()->status)->toBe('confirmed');
+    expect($booking->confirmation_remarks)->toBe('Payment checked.');
+});

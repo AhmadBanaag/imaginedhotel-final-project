@@ -209,17 +209,18 @@ Route::prefix('admin')->name('admin.')->group(function () {
     })->name('categories.index');
 
     // Front Desk Reservations
-    Route::get('/reservations', function () {
-        return view('admin.reservations.index');
-    })->name('reservations.index');
+    Route::get('/reservations', [App\Http\Controllers\Admin\ReservationController::class, 'index'])
+        ->name('reservations.index');
 
     Route::get('/reservations/create', function () {
         return view('reservations.create');
     })->name('reservations.create');
 
-    Route::get('/reservations/{id}', function ($id) {
-        return view('admin.reservations.show', ['id' => $id]);
-    })->name('reservations.show');
+    Route::get('/reservations/{reservation}', [App\Http\Controllers\Admin\ReservationController::class, 'show'])
+        ->name('reservations.show');
+    Route::patch('/reservations/{reservation}/confirm', [App\Http\Controllers\Admin\ReservationController::class, 'confirm'])
+        ->middleware(['auth', 'can:verify-payments'])
+        ->name('reservations.confirm');
 
     // Payments & Invoice
     Route::middleware(['auth', 'can:verify-payments'])->group(function () {
