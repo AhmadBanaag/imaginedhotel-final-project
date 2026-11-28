@@ -73,6 +73,11 @@ it('limits cancellation to the owner, refunds once and releases the booked dates
     $url = route('guest.reservations.cancel', $booking);
     $this->actingAs($other)->post($url, ['refund_centavos' => 79960])->assertNotFound();
     $this->actingAs($owner)->get(route('guest.reservations.show', $booking))->assertSee('799.60');
+    $this->get(route('guest.reservations.receipt', $booking))
+        ->assertOk()
+        ->assertSee('Official payment receipt')
+        ->assertSee('Download receipt')
+        ->assertSee($booking->reservation_code);
     $this->post($url, ['refund_centavos' => 79960])->assertRedirect();
     $this->post($url, ['refund_centavos' => 79960])->assertRedirect();
     expect($booking->refresh()->status)->toBe('cancelled');
