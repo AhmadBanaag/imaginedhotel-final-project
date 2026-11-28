@@ -241,9 +241,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         })->name('payments.verify');
     });
 
-    Route::get('/payments/invoice/{id}', function ($id) {
-        return view('admin.payments.invoice', ['id' => $id]);
-    })->name('payments.invoice');
+    Route::get('/payments/{payment}/invoice', [App\Http\Controllers\Admin\PaymentController::class, 'invoice'])
+        ->middleware(['auth', 'can:verify-payments'])
+        ->name('payments.invoice');
 
     // Monthly Reports
     Route::get('/reports', function () {

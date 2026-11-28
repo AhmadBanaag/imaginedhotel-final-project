@@ -44,6 +44,11 @@ it('allows only staff to verify a pending deposit and records who confirmed it',
     expect($payment->refresh()->status)->toBe('verified');
     expect($payment->verified_by)->toBe($staff->id);
     expect($payment->paid_at)->not->toBeNull();
+    $this->get(route('admin.payments.invoice', $payment))
+        ->assertOk()
+        ->assertSee('Official Invoice')
+        ->assertSee('Test Guest')
+        ->assertSee($payment->reservation->reservation_code);
 });
 
 it('limits cancellation to the owner, refunds once and releases the booked dates', function () {

@@ -17,6 +17,8 @@
                         @csrf @method('PATCH')
                         <button class="rounded-lg bg-emerald-700 text-white px-3 py-2">Confirm payment received</button>
                     </form>
+                @elseif ($payment->status === 'verified')
+                    <a href="{{ route('admin.payments.invoice', $payment) }}" class="inline-flex rounded-lg bg-slate-900 px-3 py-2 text-white">View invoice</a>
                 @endif</td>
             </tr>
         @empty <tr><td colspan="7" class="p-4">No payments recorded.</td></tr> @endforelse</tbody>
