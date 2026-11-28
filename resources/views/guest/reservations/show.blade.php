@@ -20,5 +20,18 @@
     @if ($booking->payments()->where('type', 'payment')->where('status', 'verified')->exists())
         <a class="inline-block mt-4 rounded-lg bg-emerald-700 px-4 py-2 text-white" href="{{ route('guest.reservations.receipt', $booking) }}">View receipt</a>
     @endif
+    @if ($booking->canCancel())
+        @php($refund = array_sum(app(\App\Services\PaymentService::class)->refundAmounts($booking->payments)))
+        <details class="mt-6">
+            <summary class="cursor-pointer font-semibold">Cancel reservation</summary>
+            <p class="my-3">Refund due after the 20% cancellation deduction: ₱{{ number_format($refund / 100, 2) }}.</p>
+            @error('refund_centavos') <p role="alert">{{ $message }}</p> @enderror
+            <form method="POST" action="{{ route('guest.reservations.cancel', $booking) }}">
+                @csrf
+                <input type="hidden" name="refund_centavos" value="{{ $refund }}">
+                <button class="border rounded-lg px-4 py-2">Confirm cancellation</button>
+            </form>
+        </details>
+    @endif
 </section>
 @endsection

@@ -101,6 +101,41 @@ Route::middleware('auth')->group(function () {
             return view('guest.reservations.receipt', compact('booking', 'payments'));
         })->name('reservations.receipt');
 
+        Route::post('/reservations/{id}/cancel', function ($id) use ($ownBookings) {
+            DB::transaction(function () use ($id, $ownBookings) {
+                $booking = $ownBookings()->lockForUpdate()->findOrFail($id);
+                if ($booking->status === 'cancelled') {
+                    return;
+                }
+                abort_unless($booking->canCancel(), 409);
+                $payments = $booking->payments()->where('type', 'payment')->lockForUpdate()->get();
+                $refunds = app(\App\Services\PaymentService::class)->refundAmounts($payments);
+                if ((string) request('refund_centavos') !== (string) array_sum($refunds)) {
+                    throw \Illuminate\Validation\ValidationException::withMessages([
+                        'refund_centavos' => 'The refund amount changed. Review it and confirm again.',
+                    ]);
+                }
+                foreach ($payments as $payment) {
+                    if ($payment->status === 'pending') {
+                        $payment->status = 'void';
+                        $payment->save();
+                    }
+                    if (($refunds[$payment->id] ?? 0) > 0) {
+                        $refund = new \App\Models\Payment;
+                        $refund->payment_method_id = $payment->payment_method_id;
+                        $refund->type = 'refund';
+                        $refund->status = 'pending';
+                        $refund->amount = $refunds[$payment->id] / 100;
+                        $booking->payments()->save($refund);
+                    }
+                }
+                $booking->status = 'cancelled';
+                $booking->save();
+            }, 3);
+
+            return redirect()->route('guest.reservations.show', $id);
+        })->name('reservations.cancel');
+
         Route::get('/reservations/{id}', function ($id) use ($ownBookings) {
             return view('guest.reservations.show', ['booking' => $ownBookings()->findOrFail($id)]);
         })->name('reservations.show');

@@ -39,3 +39,28 @@ it('allows only staff to verify a pending deposit and records who confirmed it',
     expect($payment->verified_by)->toBe($staff->id);
     expect($payment->paid_at)->not->toBeNull();
 });
+
+it('limits cancellation to the owner, refunds once and releases the booked dates', function () {
+    $this->seed(ImaginedHotelInitialSeeder::class);
+    $owner = \App\Models\User::factory()->create();
+    $other = \App\Models\User::factory()->create();
+    $data = [
+        'room_type' => 'double', 'first_name' => 'Test', 'last_name' => 'Guest',
+        'email' => $owner->email, 'phone_number' => '09170000000',
+        'check_in' => today()->addDay()->toDateString(), 'check_out' => today()->addDays(2)->toDateString(),
+        'payment_method' => 'otc',
+    ];
+    $this->actingAs($owner)->post(route('reservations.store'), $data)->assertSessionHasNoErrors();
+    $booking = \App\Models\Reservation::sole();
+    $booking->payments()->update(['status' => 'verified']);
+    $url = route('guest.reservations.cancel', $booking);
+    $this->actingAs($other)->post($url, ['refund_centavos' => 79960])->assertNotFound();
+    $this->actingAs($owner)->get(route('guest.reservations.show', $booking))->assertSee('799.60');
+    $this->post($url, ['refund_centavos' => 79960])->assertRedirect();
+    $this->post($url, ['refund_centavos' => 79960])->assertRedirect();
+    expect($booking->refresh()->status)->toBe('cancelled');
+    expect($booking->payments()->where('type', 'refund')->sole()->amount == 799.60)->toBeTrue();
+    expect(\Illuminate\Support\Facades\DB::table('admin_notifications')->where('event_type','booking_cancelled')->count())->toBe(1);
+    $this->post(route('reservations.store'), $data)->assertSessionHasNoErrors();
+    $this->assertDatabaseCount('reservations', 2);
+});

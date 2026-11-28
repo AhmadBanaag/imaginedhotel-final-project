@@ -21,6 +21,12 @@ class Reservation extends Model
         });
     }
 
+    public function canCancel(): bool
+    {
+        return in_array($this->status, ['pending', 'confirmed'], true)
+            && $this->check_in_date >= now('Asia/Manila')->toDateString();
+    }
+
     public function guest(): BelongsTo
     {
         return $this->belongsTo(Guest::class, 'guest_id');
