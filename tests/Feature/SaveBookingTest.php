@@ -64,3 +64,25 @@ it('limits cancellation to the owner, refunds once and releases the booked dates
     $this->post(route('reservations.store'), $data)->assertSessionHasNoErrors();
     $this->assertDatabaseCount('reservations', 2);
 });
+
+it('finds a reservation only when its code and guest email match', function () {
+    $this->seed(ImaginedHotelInitialSeeder::class);
+    $data = [
+        'room_type' => 'single', 'first_name' => 'Lookup', 'last_name' => 'Guest',
+        'email' => 'lookup@example.test', 'phone_number' => '09170000000',
+        'check_in' => today()->addDay()->toDateString(), 'check_out' => today()->addDays(2)->toDateString(),
+        'payment_method' => 'otc',
+    ];
+    $this->post(route('reservations.store'), $data)->assertSessionHasNoErrors();
+    $booking = \App\Models\Reservation::sole();
+
+    $this->get(route('reservations.lookup'))->assertOk()->assertDontSee($booking->reservation_code);
+    $this->post(route('reservations.lookup.search'), [
+        'code' => strtolower($booking->reservation_code),
+        'email' => 'LOOKUP@example.test',
+    ])->assertOk()->assertSee($booking->reservation_code)->assertSee('Lookup Guest')->assertSee('pending');
+    $this->post(route('reservations.lookup.search'), [
+        'code' => $booking->reservation_code,
+        'email' => 'wrong@example.test',
+    ])->assertOk()->assertSee('No reservation matched');
+});
