@@ -112,8 +112,8 @@
                             <input type="radio" name="payment_method" value="otc" x-model="paymentMethod" class="mt-1 text-[#EDC92C] focus:ring-[#EDC92C]">
                             <div>
                                 <span class="block text-sm font-bold text-black">Over The Counter (OTC)</span>
-                                <span class="block text-xs text-[#06923E] font-semibold mt-0.5">Pay 50% downpayment (₱<span x-text="otcDeposit"></span>)</span>
-                                <p class="text-xs text-slate-500 mt-1">Remaining 50% balance (₱<span x-text="otcRemaining"></span>) paid directly upon check-in.</p>
+                                <span class="block text-xs text-[#06923E] font-semibold mt-0.5">Pay 50% downpayment (₱<span x-text="otcDeposit"></span>) at the counter to confirm;</span>
+                                <p class="text-xs text-slate-500 mt-1">Remaining 50% balance (₱<span x-text="otcRemaining"></span>) due upon check-in.</p>
                             </div>
                         </label>
 

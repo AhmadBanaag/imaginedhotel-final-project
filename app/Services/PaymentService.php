@@ -2,31 +2,49 @@
 
 namespace App\Services;
 
+use App\Domain\Billing\StayQuote;
+use App\Domain\Payments\EwalletPaymentChannel;
+use App\Domain\Payments\OtcPaymentChannel;
+use App\Domain\Payments\PaymentChannelInterface;
 use App\Models\Payment;
 use App\Models\PaymentMethod;
 use App\Models\Reservation;
+use InvalidArgumentException;
 
 class PaymentService
 {
+    public function resolveChannel(string $method): PaymentChannelInterface
+    {
+        return match (strtolower(trim($method))) {
+            'otc' => new OtcPaymentChannel(),
+            'ewallet', 'e-wallet' => new EwalletPaymentChannel(),
+            default => throw new InvalidArgumentException("Unsupported payment method [{$method}]."),
+        };
+    }
+
     public function recordPending(Reservation $reservation, string $method, ?string $reference): void
     {
-        $otc = $method === 'otc';
+        $channel = $this->resolveChannel($method);
+
         $paymentMethod = PaymentMethod::firstOrCreate(
-            ['name' => $otc ? 'OTC' : 'E-Wallet'],
-            ['down_payment_percent' => $otc ? 50 : 100]
+            ['name' => $channel->methodName()],
+            ['down_payment_percent' => $channel->downPaymentPercent()]
         );
+
         $total = (int) round($reservation->total_amount * 100);
+
         $payment = new Payment;
         $payment->paymentMethod()->associate($paymentMethod);
-        $payment->amount = ($otc ? $this->calculateOtcDepositInCentavos($total) : $total) / 100;
-        $payment->reference_number = $otc ? null : $reference;
+        $payment->amount = $channel->calculateInitialChargeInCentavos($total) / 100;
+        $payment->reference_number = $channel->resolveReference($reference);
         $reservation->payments()->save($payment);
     }
 
     public function calculateOtcDepositInCentavos(int $totalInCentavos): int
     {
-        return intdiv($totalInCentavos + 1, 2);
+        return (new OtcPaymentChannel())->calculateInitialChargeInCentavos($totalInCentavos);
     }
+
     public function refundAmounts(iterable $payments): array
     {
         $amounts = [];
@@ -45,7 +63,6 @@ class PaymentService
 
     public function calculateRefundInCentavos(int $paidInCentavos): int
     {
-        return intdiv($paidInCentavos * 80 + 50, 100);
+        return StayQuote::calculate80PercentRefundInCentavos($paidInCentavos);
     }
 }
-

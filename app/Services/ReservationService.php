@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Carbon\CarbonImmutable;
-use InvalidArgumentException;
+use App\Domain\Billing\StayQuote;
 
 class ReservationService
 {
@@ -68,15 +68,6 @@ class ReservationService
         CarbonImmutable $checkOut,
         int $nightlyRateInCentavos
     ): int {
-        $arrival = $checkIn->startOfDay();
-        $departure = $checkOut->startOfDay();
-
-        if ($departure <= $arrival) {
-            throw new InvalidArgumentException('Check-out must be after check-in.');
-        }
-
-        $nights = (int) $arrival->diffInDays($departure);
-
-        return $nights * $nightlyRateInCentavos;
+        return (new StayQuote($checkIn, $checkOut, $nightlyRateInCentavos))->totalInCentavos();
     }
 }
