@@ -76,7 +76,8 @@
                                 'single-bed-room' => 'single-bed-room.jpg',
                                 'double-bed-room' => 'double-bed-room.jpg',
                                 'family-room'     => 'family-room.jpg',
-                                'suite'           => 'deluxe-room-1.webp', //ai nlang kay sige  wa pa picture
+                                'deluxe-room'     => 'deluxe-room-1.webp',
+                                'suite'           => 'deluxe-room-1.webp',
                             ];
 
                             $imageName = $roomImages[$slug] ?? 'single-bed-room.jpg';
