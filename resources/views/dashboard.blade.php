@@ -7,10 +7,7 @@
     <section class="relative bg-[url('../assets/images/hero/dashboard-header.webp')] bg-cover bg-center text-white py-24 sm:py-32 px-4 sm:px-6 lg:px-8">
         <div class="absolute inset-0 bg-gradient-to-t from-slate-900/85 via-slate-900/50 to-slate-900/70"></div>
 
-        <div class="max-w-7xl mx-auto relative z-10 text-center">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#EDC92C] text-slate-900 mb-4 shadow-sm">
-                <i class="ri-user-star-line"></i> Member Hub
-            </span>
+        <div class="max-w-7xl mx-auto relative z-10 text-center pt-10">
             <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white drop-shadow-md">
                 My Account Dashboard
             </h1>
@@ -66,49 +63,71 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                     @forelse($roomTypes as $type)
                         @php
-                           
-                            $slug = \Illuminate\Support\Str::slug($type->name);
+                            $lower = strtolower($type->name);
+                            $slugKey = str_contains($lower, 'double') ? 'double'
+                                : (str_contains($lower, 'family') ? 'family'
+                                : (str_contains($lower, 'deluxe') || str_contains($lower, 'superior') || str_contains($lower, 'suite') ? 'deluxe' : 'single'));
 
-                            $roomImages = [
-                                'single-bed-room' => 'single-bed-room.jpg',
-                                'double-bed-room' => 'double-bed-room.jpg',
-                                'family-room'     => 'family-room.jpg',
-                                'deluxe-room'     => 'deluxe-room-1.webp',
-                                'suite'           => 'deluxe-room-1.webp',
-                            ];
+                            $meta = [
+                                'single' => [
+                                    'image'       => 'single-bed-room.jpg',
+                                    'description' => 'Single bed, private bathroom with shower & toiletries, flat screen TV, AC.',
+                                    'amenities'   => ['Free WiFi', 'AC', 'TV'],
+                                ],
+                                'double' => [
+                                    'image'       => 'double-bed-room.jpg',
+                                    'description' => 'Double bed, ample wardrobe storage, air-conditioned, shower & toiletries.',
+                                    'amenities'   => ['Free WiFi', 'AC', 'TV'],
+                                ],
+                                'family' => [
+                                    'image'       => 'family-room.jpg',
+                                    'description' => '2 Double-beds, 1 Single-large bed, baby crib, shower & toiletries, WiFi.',
+                                    'amenities'   => ['Crib', 'WiFi', 'AC'],
+                                ],
+                                'deluxe' => [
+                                    'image'       => 'deluxe-room-1.webp',
+                                    'description' => 'Massage chairs, private balcony, living room, refrigerator, washer, microwave.',
+                                    'amenities'   => ['Massage Chair', 'Balcony', 'Kitchenette'],
+                                ],
+                            ][$slugKey];
 
-                            $imageName = $roomImages[$slug] ?? 'single-bed-room.jpg';
-
-
+                            $isVip = $slugKey === 'deluxe';
+                            $availableCount = (int) ($type->available_rooms_count ?? 0);
                         @endphp
 
-                        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs hover:shadow-xl transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between overflow-hidden group">
-                            
-                            <!-- 1. Image Header with Floating Price Badge -->
+                        <div class="bg-white rounded-2xl {{ $isVip ? 'border-2 border-amber-300 shadow-xs' : 'border border-slate-200 shadow-xs' }} hover:shadow-xl transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between overflow-hidden group">
+
+                            <!-- 1. Image Header with Floating Badges -->
                             <div class="h-48 bg-slate-200 relative overflow-hidden">
-                                <img src="{{ Vite::asset('resources/assets/images/rooms/' . $imageName) }}" 
-                                     alt="{{ $type->name }}" 
+                                <img src="{{ Vite::asset('resources/assets/images/rooms/' . $meta['image']) }}"
+                                     alt="{{ $type->name }}"
                                      class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                                
+
+                                @if ($isVip)
+                                    <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#EDC92C] text-slate-950 shadow-sm uppercase">
+                                        VIP Suite
+                                    </span>
+                                @endif
+
                                 <!-- Price Badge (Top Right) -->
-                                <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full text-xs font-bold bg-[#06923E] text-white shadow-sm">
-                                    ₱{{ number_format($type->PricePerNight, 2) }}<span class="text-[10px] font-normal">/night</span>
+                                <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full text-xs font-bold {{ $isVip ? 'bg-[#EDC92C] text-slate-950' : 'bg-[#06923E] text-white' }} shadow-sm">
+                                    ₱{{ number_format($type->PricePerNight, 0) }}<span class="text-[10px] font-normal">/night</span>
                                 </span>
                             </div>
 
                             <!-- 2. Room Details -->
                             <div class="p-5 flex-1 flex flex-col">
-                                <div class="flex items-center justify-between gap-2 mb-2">
+                                <div class="flex items-start justify-between gap-2 mb-2">
                                     <h4 class="text-lg font-bold text-slate-900 group-hover:text-emerald-700 transition-colors">
                                         {{ $type->name }}
                                     </h4>
 
-                                    @if(($type->available_rooms_count ?? 0) > 0)
+                                    @if ($availableCount > 0)
                                         <span class="shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                            {{ $type->available_rooms_count }} Vacant
+                                            {{ $availableCount }} {{ Str::plural('Unit', $availableCount) }} Available
                                         </span>
                                     @else
                                         <span class="shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
@@ -117,22 +136,31 @@
                                     @endif
                                 </div>
 
-                                <p class="text-xs text-slate-500 mt-1 flex items-center gap-1.5">
-                                    <i class="ri-user-line text-slate-400"></i> Max Guests: {{ $type->maxGuest }}
+                                <p class="text-xs text-slate-500 mb-3">{{ $meta['description'] }}</p>
+
+                                <p class="text-xs text-slate-500 mb-3 flex items-center gap-1.5">
+                                    <i class="ri-user-line text-slate-400"></i>
+                                    Max Guests: {{ $type->maxGuest }}
                                 </p>
+
+                                <div class="flex flex-wrap gap-1.5 mt-auto text-[11px]">
+                                    @foreach ($meta['amenities'] as $amenity)
+                                        <span class="px-2 py-0.5 {{ $isVip && $loop->first ? 'bg-amber-50 text-amber-700 font-medium' : 'bg-slate-100 text-slate-600' }} rounded-sm">
+                                            {{ $amenity }}
+                                        </span>
+                                    @endforeach
+                                </div>
                             </div>
 
                             <!-- 3. Card Footer & Action Button -->
-                            <div class="p-4 bg-slate-50/75 border-t border-slate-100 flex items-center justify-between">
-                                <span class="text-xs text-slate-400">
-                                    ID #{{ $type->room_type_id }}
-                                </span>
-                                @if(($type->available_rooms_count ?? 0) > 0)
-                                    <a href="{{ route('reservations.create') }}" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#EDC92C] hover:bg-[#e0bc24] text-slate-900 transition">
-                                        Reserve Room
+                            <div class="p-4 bg-slate-50/75 border-t border-slate-100">
+                                @if ($availableCount > 0)
+                                    <a href="{{ route('reservations.create', ['room_type' => $slugKey]) }}"
+                                       class="block w-full text-center px-3 py-2 rounded-lg text-xs font-semibold {{ $isVip ? 'bg-[#EDC92C] hover:bg-[#e0bc24] text-slate-950 font-bold' : 'bg-[#06923E] hover:bg-[#057a34] text-white' }} transition">
+                                        Reserve for ₱{{ number_format($type->PricePerNight, 0) }} &rarr;
                                     </a>
                                 @else
-                                    <button disabled class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-200 text-slate-400 cursor-not-allowed">
+                                    <button disabled class="block w-full text-center px-3 py-2 rounded-lg text-xs font-semibold bg-slate-200 text-slate-400 cursor-not-allowed">
                                         Unavailable
                                     </button>
                                 @endif

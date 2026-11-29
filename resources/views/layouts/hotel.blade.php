@@ -20,7 +20,7 @@
 
     <!-- Main Dynamic Content -->
     @hasSection('main-section')
-        <main class="grow -mt-6 mb-15">
+        <main class="grow -mt-6 mb-5">
             @yield('main-section')
         </main>
     @else

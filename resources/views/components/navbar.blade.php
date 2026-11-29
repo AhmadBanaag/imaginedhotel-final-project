@@ -1,7 +1,8 @@
 <!-- Main Navigation Header -->
-    <header class="absolute top-0 left-0 w-full z-50 bg-linear-to-b from-black/80 via-black/40 to-transparent mb-2" x-data="{
-        showSignInModal : false
-    }">
+    <header class="absolute top-0 left-0 w-full z-50 bg-linear-to-b from-black/80 via-black/40 to-transparent mb-2"x-data="{
+    showSignInModal: {{ $errors->any() && old('auth_form') !== 'register' ? 'true' : 'false' }},
+    showRegisterModal: {{ $errors->any() && old('auth_form') === 'register' ? 'true' : 'false' }}
+}">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-2">
             <div class="flex justify-between h-20 items-center">
                 <!-- Hotel Brand Logo -->
@@ -34,27 +35,27 @@
                 <div class="hidden sm:flex items-center gap-3">
                     @auth
                         <div class="relative" x-data="{ userMenu: false }">
-                            <button @click="userMenu = !userMenu" class="flex items-center gap-2 p-1.5 rounded-lg border border-slate-200 hover:bg-slate-50">
-                                <div class="w-8 h-8 rounded-full bg-indigo-600 text-white font-medium text-xs flex items-center justify-center">
+                            <button @click="userMenu = !userMenu" class="flex items-center gap-2 p-1.5 rounded-lg bg-[#EDC92C] hover:bg-[#06923E]">
+                                <div class="w-8 h-8 rounded-full bg-white text-black font-medium text-xs flex items-center justify-center">
                                     {{ substr(Auth::user()->name, 0, 1) }}
                                 </div>
-                                <span class="text-sm font-medium text-slate-700">{{ Auth::user()->name }}</span>
-                                <i class="ri-arrow-down-s-line text-slate-400"></i>
+                                <span class="text-sm font-medium text-white">{{ Auth::user()->name }}</span>
+                                <i class="ri-arrow-down-s-line text-white"></i>
                             </button>
-                            <div x-show="userMenu" @click.outside="userMenu = false" x-cloak class="absolute right-0 mt-2 w-48 bg-white border border-slate-200 rounded-xl shadow-lg py-2 z-50">
-                                <a href="{{ route('dashboard') }}" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">User Dashboard</a>
-                                <a href="{{ route('guest.reservations.index') }}" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">My Reservations</a>
-                                <a href="{{ route('profile.edit') }}" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">Account Profile</a>
+                            <div x-show="userMenu" @click.outside="userMenu = false" x-cloak class="absolute right-0 mt-2 w-48 bg-[#EDC92C] border border-slate-200 rounded-xl shadow-lg py-2 z-50">
+                                <a href="{{ route('dashboard') }}" class="block px-4 py-2 text-sm text-white hover:bg-[#06923E]">User Dashboard</a>
+                                <a href="{{ route('guest.reservations.index') }}" class="block px-4 py-2 text-sm text-white hover:bg-[#06923E]">My Reservations</a>
+                                <a href="{{ route('profile.edit') }}" class="block px-4 py-2 text-sm text-white hover:bg-[#06923E]">Account Profile</a>
                                 <hr class="my-1 border-slate-100">
                                 <form method="POST" action="{{ route('logout') }}">
                                     @csrf
-                                    <button type="submit" class="w-full text-left px-4 py-2 text-sm text-rose-600 hover:bg-rose-50">Sign Out</button>
+                                    <button type="submit" class="w-full text-left px-4 py-2 text-sm text-rose-600 hover:bg-rose-50">Log Out</button>
                                 </form>
                             </div>
                         </div>
                     @else
                         <button @click="showSignInModal = true" class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-[#EDC92C] text-white text-sm font-semibold hover:bg-[#06923E] shadow-xs transition">
-                            Sign In
+                            Log In
                         </button>
                     @endauth
                 </div>
@@ -76,7 +77,7 @@
                             <a href="{{ route('profile.edit') }}" class="block py-2 text-slate-700 font-medium">Profile</a>
                         @else
                             <a href="{{ route('signin') }}" class="block py-2 text-slate-700 font-medium">Sign In</a>
-                            <a href="{{ route('register') }}" class="block py-2 text-indigo-600 font-medium">Register Account</a>
+                            <button type="button" @click="navOpen = false; showRegisterModal = true" class="block w-full text-left py-2 text-indigo-600 font-medium">Register Account</button>
                         @endauth
                     </div>
                 </div>
@@ -160,13 +161,13 @@
                 <!-- Registration Link -->
                 <div class="text-center text-xs text-black pt-2">
                     Don't have an account yet?
-                    <a href="{{ route('register') }}" class="font-bold text-[#EDC92C] hover:text-[#06923E] hover:underline">
+                    <button type="button" @click="showSignInModal = false; showRegisterModal = true" class="font-bold text-[#EDC92C] hover:text-[#06923E] hover:underline cursor-pointer">
                         Sign up
-                    </a>
+                    </button>
                 </div>
             </div>
         </div>
     </div>
 
-
-    </header>
+    @include('components.register-modal')
+</header>
