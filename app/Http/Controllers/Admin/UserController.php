@@ -46,7 +46,7 @@ class UserController extends Controller
             'last_name' => $parts[1] ?? null,
             'email' => $validated['email'],
             'phone' => $validated['phone'] ?? null,
-            'role_id' => $validated['role_id'] ?? null,
+            'role_id' => $validated['role_id'] ?? UserRole::where('role_name', 'account_user')->firstOrFail()->role_id,
             'password' => $validated['password'],
             'is_active' => true,
         ]);

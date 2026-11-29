@@ -86,6 +86,29 @@ test('admin can create a new user account with hashed password and role', functi
     ]);
 });
 
+test('new accounts default to the account user role', function () {
+    $roles = seedRoles();
+    $accountRole = DB::table('user_roles')->insertGetId(['role_name' => 'account_user']);
+    $admin = User::factory()->create(['role_id' => $roles['admin'], 'is_active' => true]);
+
+    $this->actingAs($admin)->get(route('admin.users.index'))
+        ->assertOk()
+        ->assertSee('Add New Account')
+        ->assertSee('<option value="'.$accountRole.'" selected>', false);
+
+    $this->post(route('admin.users.store'), [
+        'name' => 'Test Customer',
+        'email' => 'customer@example.test',
+        'password' => 'example123',
+        'password_confirmation' => 'example123',
+    ])->assertRedirect()->assertSessionHasNoErrors();
+
+    $this->assertDatabaseHas('users', [
+        'email' => 'customer@example.test',
+        'role_id' => $accountRole,
+    ]);
+});
+
 test('admin can update user role and toggle active status', function () {
     $roles = seedRoles();
     $admin = User::factory()->create(['role_id' => $roles['admin'], 'is_active' => true]);
