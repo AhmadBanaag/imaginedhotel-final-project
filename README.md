@@ -1,45 +1,228 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# ImaginedHotel
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+---
 
-## About Laravel
+## 📌 Title Page
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+**Project Title:** ImaginedHotel
+**Course:** CS061 - Object Oriented Programming 
+**Section:** 2 BSCS A  
+**Academic Year:** 2026  
+**Institution:** University of Southern Mindanao, Kabacan, Cotabato  
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+**Project Members:**
+| Name | Role / Module |
+|------|--------------|
+| Ahmad Banaag | Audit Logs, Admin Reports & Analytics |
+| Carl James Ayag | Room Management, User Management, Customer Dashboard |
+| Kzyube Napoles | Payment Processing, Guest Reservation System, Booking Lookup, Confirmation |
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+**Repository:** https://github.com/AhmadBanaag/imaginedhotel-final-project  
+**Main Branch:** `develop`  
+**Tech Stack:** Laravel 11, PHP 8.3, MySQL, Tailwind CSS v4, Alpine.js, Vite
 
-## Learning Laravel
+---
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## ⚙️ Installation & Configuration Guide
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### Prerequisites
+Before setting up the project, ensure the following are installed on your machine:
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+| Software | Version | Download |
+|----------|---------|---------|
+| PHP | 8.3+ | Via Laragon or php.new |
+| Composer | Latest | https://getcomposer.org |
+| Node.js + NPM | 18+ | https://nodejs.org |
+| MySQL | 8.0+ | Via Laragon |
+| Laragon | Latest | https://laragon.org |
+| Git | Latest | https://git-scm.com |
 
-## Agentic Development
+---
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+### Step 1: Clone the Repository
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone https://github.com/AhmadBanaag/imaginedhotel-final-project.git
+cd imaginedhotel-final-project
+git checkout develop
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+---
+
+### Step 2: Install PHP Dependencies
+
+```bash
+composer install
+```
+
+---
+
+### Step 3: Install Node.js Dependencies
+
+```bash
+npm install
+```
+
+---
+
+### Step 4: Configure the Environment File
+
+Copy the example environment file and configure it:
+
+```bash
+cp .env.example .env
+```
+
+Open `.env` and update the following values:
+
+```env
+APP_NAME=ImaginedHotel
+APP_ENV=local
+APP_KEY=                     # Will be generated in Step 5
+APP_DEBUG=true
+APP_URL=http://127.0.0.1:8000
+
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=ImagineHotelDB   # Create this database in MySQL/phpMyAdmin first
+DB_USERNAME=root
+DB_PASSWORD=                 # Leave blank for Laragon default
+```
+
+---
+
+### Step 5: Generate Application Key
+
+```bash
+php artisan key:generate
+```
+
+---
+
+### Step 6: Create the Database
+
+1. Open **phpMyAdmin** via Laragon: `http://localhost/phpmyadmin`
+2. Click **"New"** and create a database named: `ImagineHotelDB`
+3. Set collation to: `utf8mb4_unicode_ci`
+
+---
+
+### Step 7: Run Database Migrations
+
+```bash
+php artisan migrate
+```
+
+This will create all 10 tables:
+- `user_roles`, `users`, `room_types`, `rooms`
+- `guests`, `reservations`, `payment_methods`, `payments`
+- `daily_page_views`, `admin_notifications`
+
+---
+
+### Step 8: Seed Initial Data
+
+```bash
+php artisan db:seed --class=ImaginedHotelInitialSeeder
+```
+
+This seeds:
+- **User Roles**: Admin, Guest, Account User
+- **Room Types**: Single-bed (₱999), Double-bed (₱1,999), Family Room (₱2,999), Superior/Suite (₱4,999)
+- **Sample Rooms**: Room 101, 102, 201, 301
+- **Admin Account**: `admin@imaginedhotel.com` / `admin123`
+
+---
+
+### Step 9: Build Frontend Assets
+
+```bash
+npm run build
+```
+
+For development with hot reload:
+
+```bash
+npm run dev
+```
+
+---
+
+### Step 10: Start the Development Server
+
+```bash
+php artisan serve
+```
+
+The application will be available at: **http://127.0.0.1:8000**
+
+---
+
+### Quick Access URLs
+
+| Page | URL | Access |
+|------|-----|--------|
+| Hotel Landing Page | `http://127.0.0.1:8000/` | Public |
+| Room Catalog | `http://127.0.0.1:8000/rooms` | Public |
+| Guest Booking Form | `http://127.0.0.1:8000/reservations/book` | Public |
+| Booking Lookup | `http://127.0.0.1:8000/reservations/lookup` | Public |
+| Guest Registration | `http://127.0.0.1:8000/register` | Public |
+| Customer Dashboard | `http://127.0.0.1:8000/dashboard` | Auth (Account User) |
+| Admin Dashboard | `http://127.0.0.1:8000/admin/dashboard` | Auth (Admin) |
+| Room Inventory | `http://127.0.0.1:8000/admin/rooms` | Auth (Admin) |
+| User Management | `http://127.0.0.1:8000/admin/users` | Auth (Admin) |
+| Payment Queue | `http://127.0.0.1:8000/admin/payments` | Auth (Admin) |
+
+---
+
+### Default Login Credentials
+
+| Role | Email | Password |
+|------|-------|---------|
+| Admin | `admin@imaginedhotel.com` | `admin123` |
+| Account User | Register at `/register` | Your chosen password |
+
+---
+
+## 📦 Third-Party Acknowledgements
+
+This project was built using the following open-source packages and services. We gratefully acknowledge their authors and communities.
+
+### PHP / Backend Packages
+
+| Package | Version | License | Purpose |
+|---------|---------|---------|---------|
+| **Laravel Framework** | ^11.0 | MIT | Core PHP web application framework |
+| **Laravel Breeze** | ^2.3 | MIT | Authentication scaffolding (login, register, password reset) |
+| **Laravel Boost** | dev | MIT | Agent-assist setup guidelines during development |
+
+### JavaScript / Frontend Packages
+
+| Package | Version | License | Purpose |
+|---------|---------|---------|---------|
+| **Tailwind CSS** | v4 | MIT | Utility-first CSS framework for all styling |
+| **Alpine.js** | ^3.x | MIT | Lightweight JavaScript for interactive UI components (dropdowns, filters) |
+| **Vite** | ^6.0 | MIT | Fast frontend build tool and hot module replacement |
+
+### Icon & Font Libraries (CDN)
+
+| Library | Purpose |
+|---------|---------|
+| **Remix Icon** (remixicon.com) | All UI icons (`ri-hotel-line`, `ri-calendar-check-line`, etc.) |
+| **Google Fonts** — DM Sans, Montserrat | Typography throughout the application |
+
+### Development Tools
+
+| Tool | Purpose |
+|------|---------|
+| **Laragon** | Local development environment (Apache + MySQL + PHP) |
+| **phpMyAdmin** | Database administration and inspection |
+| **Git + GitHub** | Version control and team collaboration |
+| **Visual Studio Code** | Primary code editor |
+
+---
+
 
 ## Contributing
 
@@ -58,9 +241,9 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
 # oop-pos-1-2627-sims
 
-## Carl's Module
 
-# ImaginedHotel - Room & User Management Modules (Carl's Module)
+
+## ImaginedHotel - Room & User Management Modules (Carl's Module)
 
 This module implements the **Room Inventory Management** (CRUD operations, category pricing, and availability states) and **User Account Management** (role assignment and activation/deactivation controls) based on the project's Entity-Relationship Diagram (ERD).
 
@@ -93,10 +276,6 @@ This module implements the **Room Inventory Management** (CRUD operations, categ
   - Admins can toggle any user account between **Active** and **Deactivated** directly from the backoffice table.
   - Deactivated accounts are restricted from logging into the portal.
 
-### 3. Guest Booking Calculation Flow (`/reservations/book`)
-- Multi-night stay calculation based on selected check-in and check-out dates.
-- Dynamic calculation of 50% downpayment deposit for Over-The-Counter (OTC) or full amount for E-Wallet payments.
-- Date validation ensuring check-out is strictly after check-in.
 
 ---
 
@@ -130,14 +309,10 @@ This module implements the **Room Inventory Management** (CRUD operations, categ
 
 ---
 
-## User Dashboard Created
-- **Dynamic Synchronization**:
-  - Dynamic Personal Info
-  - Edit, Update of Personal info Not included yer    
-- **Dynamic Showcase of Available Rooms To Book**: Admins can Avail, Unavail Rooms and it will dynamically show it in the dashboard
-- **Account Activation / Deactivation**:
-  - Admins can toggle any user account between **Active** and **Deactivated** directly from the backoffice table and the dashboard will showcase it to the user.
-  - Deactivated accounts are restricted from logging into the portal.
+## Kzyube Module
+- Add
+## Ahmad's Module
+- Add
 
 ## 🚀 How to Run and Test
 
@@ -150,3 +325,41 @@ This module implements the **Room Inventory Management** (CRUD operations, categ
    - **Room Inventory**: [http://127.0.0.1:8000/admin/rooms](http://127.0.0.1:8000/admin/rooms)
    - **User Directory**: [http://127.0.0.1:8000/admin/users](http://127.0.0.1:8000/admin/users)
    - **Guest Booking**: [http://127.0.0.1:8000/reservations/book](http://127.0.0.1:8000/reservations/book)
+
+
+## 🤖 AI Disclosure
+
+In the development of this project, Artificial Intelligence (AI) tools were used to assist with specific tasks. We disclose this transparently in accordance with academic integrity standards.
+
+### AI Tools Used
+
+| Tool | Provider | Usage |
+|------|---------|-------|
+| **Gemini** | Google | AI assistant |
+| **GitHub Copilot** | GitHub / Microsoft | Inline code suggestions in VS Code |
+| **GitHub** | GitHub |  |
+| **ChatGPT** | OpenAI | Research & Documentation |
+| **Antigravity** | Google | Development and Debugging assistant |
+
+### Specific AI-Assisted Tasks
+
+1. **Code Guidance & Debugging**: AI was used to identify syntax errors, resolve Laravel migration issues (e.g., foreign key constraint errors, duplicate column bugs), and explain PHP/Blade concepts during learning.
+
+2. **UI Code Suggestions**: Tailwind CSS class combinations for dashboard cards, status badges, and responsive grid layouts were guided by AI suggestions which were manually reviewed and adapted to fit our hotel's brand colors (`#06923E` green, `#EDC92C` gold).
+
+3. **Git Workflow Support**: AI guided merge conflict resolution strategies when integrating team branches.
+
+4. **Documentation Assistance**: Feature test tables and ERD documentation structure were drafted with AI assistance and reviewed for accuracy by the development team.
+
+### Academic Integrity Statement
+
+> All AI-generated code and content was reviewed, understood, and customized by the respective team member before inclusion in the project. No AI-generated content was submitted without human review and modification. The core logic, database design (ERD), UML design, UI/UX design, system architecture decisions, and final implementation remain the intellectual work of the project team.
+
+**Team Acknowledgement:**
+- Ahmad Banaag — Reviewed and owned Report, Audit Logs, and Room Research Modules. 
+- Carl James Ayag — Reviewed and owned Room Management, User Management, and Customer Dashboard
+- Kzyube Napoles — Reviewed and owned Guest Reservation and Booking and Payment Management modules
+
+---
+
+*© 2026 ImaginedHotel Final Project — 2 BSCS A, University of Southern Mindanao*
