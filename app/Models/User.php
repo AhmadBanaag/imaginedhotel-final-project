@@ -38,6 +38,18 @@ class User extends Authenticatable
         return $this->belongsTo(UserRole::class, 'role_id', 'role_id');
     }
 
+    public function hasRole(string ...$roleNames): bool
+    {
+        $roleName = strtolower((string) $this->role?->role_name);
+
+        return in_array($roleName, array_map('strtolower', $roleNames), true);
+    }
+
+    public function isAdmin(): bool
+    {
+        return (bool) $this->is_active && $this->hasRole('admin');
+    }
+
     public function scopeFilter(Builder $query, mixed $roleId, ?string $search): Builder
     {
         return $query

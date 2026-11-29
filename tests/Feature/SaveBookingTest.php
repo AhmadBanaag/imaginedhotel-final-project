@@ -19,11 +19,13 @@ it('saves a guest stay and rejects a second overlapping booking', function () {
         ->assertOk()
         ->assertSee('Reservation recorded')
         ->assertSee('Room 101');
-    $this->get(route('admin.dashboard'))
+    $admin = \App\Models\User::factory()->create(['role_id' => 1, 'is_active' => true]);
+    $this->actingAs($admin)->get(route('admin.dashboard'))
         ->assertOk()
         ->assertSee($booking->reservation_code)
         ->assertSee('Test Guest')
         ->assertDontSee('Juan Dela Cruz');
+    auth()->logout();
     $this->post(route('reservations.store'), $data)->assertSessionHasErrors('room_type');
     $this->assertDatabaseCount('reservations', 1);
     $this->assertDatabaseCount('payments', 1);

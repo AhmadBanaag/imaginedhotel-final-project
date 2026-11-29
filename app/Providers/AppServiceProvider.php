@@ -21,9 +21,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        \Illuminate\Support\Facades\Gate::define('verify-payments', fn ($user) =>
-            $user->is_active && DB::table('user_roles')->where('role_id', $user->role_id)
-                ->where('role_name', 'admin')->exists());
+        \Illuminate\Support\Facades\Gate::define('access-admin', fn (\App\Models\User $user) => $user->isAdmin());
+        \Illuminate\Support\Facades\Gate::define('verify-payments', fn (\App\Models\User $user) => $user->isAdmin());
 
         View::composer('layouts.admin', function ($view) {
             $view->with('notifications', DB::table('admin_notifications')

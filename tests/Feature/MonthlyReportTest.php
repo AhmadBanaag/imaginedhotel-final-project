@@ -62,7 +62,15 @@ test('option A clips occupancy nights across month boundaries and attributes boo
 });
 
 test('admin reports page and record audit log', function () {
-    $this->get(route('admin.reports.index', ['month' => '2026-11']))
+    $adminRoleId = DB::table('user_roles')->insertGetId([
+        'role_name' => 'admin',
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+    $admin = \App\Models\User::factory()->create(['role_id' => $adminRoleId, 'is_active' => true]);
+
+    $this->actingAs($admin)
+        ->get(route('admin.reports.index', ['month' => '2026-11']))
         ->assertOk()
         ->assertSee('November 2026');
 });

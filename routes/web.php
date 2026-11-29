@@ -51,15 +51,13 @@ Route::post('/reservations/lookup', [ReservationController::class, 'search'])
 
 // Default Breeze Dashboard route (Satisfies Breeze auth redirects & tests)
 Route::get('/dashboard', function () {
-    $role = Auth::user()->role_id;
-    // if admin
-    if ($role == 1) {
+    $user = Auth::user();
+
+    if ($user->isAdmin()) {
         return redirect()->route('admin.dashboard');
-
     }
-    //if account user
 
-    if ($role == 3) {
+    if ($user->hasRole('account_user')) {
         $roomTypes = RoomType::withCount(['rooms as available_rooms_count' => function ($query) {
             $query->where('status', 'available');
         }])->get();
@@ -68,9 +66,10 @@ Route::get('/dashboard', function () {
 
         return view('dashboard', compact('roomTypes', 'totalAvailableRooms'));
     }
-    //if  guest
+
+    // Default / unregistered guest portal fallback
     return redirect()->route('guest.dashboard');
-    })->middleware(['auth', 'verified'])->name('dashboard');    
+    })->middleware(['auth', 'verified'])->name('dashboard');   
     
 
 Route::middleware('auth')->group(function () {
@@ -144,11 +143,11 @@ Route::middleware('auth')->group(function () {
 
 /*
 |--------------------------------------------------------------------------
-| Admin Backoffice Routes
+| Admin Routes
 |--------------------------------------------------------------------------
 */
 
-Route::prefix('admin')->name('admin.')->group(function () {
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:access-admin'])->group(function () {
    // Dashboard & Metrics
     Route::get('/dashboard', function () {
         $today = now('Asia/Manila')->toImmutable()->startOfDay();

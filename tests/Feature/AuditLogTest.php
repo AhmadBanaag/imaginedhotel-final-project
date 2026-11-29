@@ -42,23 +42,30 @@ test('audit log service falls back to System / Guest when unauthenticated', func
 });
 
 test('admin audit trails page renders and filters by action_type and search query', function () {
+    $adminRoleId = \Illuminate\Support\Facades\DB::table('user_roles')->insertGetId([
+        'role_name' => 'admin',
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+    $admin = User::factory()->create(['role_id' => $adminRoleId, 'is_active' => true]);
+
     AuditLogService::record('ROOM_STATUS_CHANGE', 'Marked Room 105 Unavailable');
     AuditLogService::record('PAYMENT_VERIFIED', 'Approved GCash REF-849102 for IH-2026-8492');
 
     // Unfiltered
-    $this->get(route('admin.audit-trails.index'))
+    $this->actingAs($admin)->get(route('admin.audit-trails.index'))
         ->assertOk()
         ->assertSee('Marked Room 105 Unavailable')
         ->assertSee('Approved GCash REF-849102');
 
     // Filter by action_type
-    $this->get(route('admin.audit-trails.index', ['action_type' => 'PAYMENT_VERIFIED']))
+    $this->actingAs($admin)->get(route('admin.audit-trails.index', ['action_type' => 'PAYMENT_VERIFIED']))
         ->assertOk()
         ->assertSee('Approved GCash REF-849102')
         ->assertDontSee('Marked Room 105 Unavailable');
 
     // Search query
-    $this->get(route('admin.audit-trails.index', ['q' => 'Room 105']))
+    $this->actingAs($admin)->get(route('admin.audit-trails.index', ['q' => 'Room 105']))
         ->assertOk()
         ->assertSee('Marked Room 105 Unavailable')
         ->assertDontSee('Approved GCash REF-849102');

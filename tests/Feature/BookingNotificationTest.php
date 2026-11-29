@@ -46,7 +46,14 @@ it('shows saved bookings, pending payments and cancellations once in the bell', 
     $reservation->confirmation_remarks = 'Refund recorded';
     $reservation->save();
 
-    $this->get(route('admin.dashboard'))->assertOk()
+    $adminRoleId = DB::table('user_roles')->insertGetId([
+        'role_name' => 'admin',
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+    $admin = \App\Models\User::factory()->create(['role_id' => $adminRoleId, 'is_active' => true]);
+
+    $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk()
         ->assertSee("Reservation #{$reservation->id} was booked.")
         ->assertSee("Reservation #{$reservation->id} was cancelled.")
         ->assertSee("Payment #{$payment->id} for reservation #{$reservation->id} needs verification.");
