@@ -76,3 +76,21 @@ it('routes dashboard cleanly by role for admin, account_user, and guest', functi
         ->get(route('dashboard'))
         ->assertRedirect(route('guest.dashboard'));
 });
+
+it('shows a working logout button in the admin sidebar', function () {
+    $this->seed(ImaginedHotelInitialSeeder::class);
+
+    $admin = User::factory()->create(['role_id' => roleId('admin'), 'is_active' => true]);
+
+    $this->actingAs($admin)
+        ->get(route('admin.dashboard'))
+        ->assertOk()
+        ->assertSee('Log Out')
+        ->assertSee(route('logout'), false);
+
+    $this->actingAs($admin)
+        ->post(route('logout'))
+        ->assertRedirect('/');
+
+    $this->assertGuest();
+});

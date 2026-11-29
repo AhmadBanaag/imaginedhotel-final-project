@@ -92,10 +92,16 @@
             </nav>
 
             <!-- Sidebar Bottom Info -->
-            <div class="p-4 border-t border-slate-800 text-xs text-slate-400">
-                <a href="{{ route('landing') }}" class="flex items-center gap-2 p-2 rounded-lg bg-white text-black">
+            <div class="p-4 border-t border-slate-800 text-xs text-slate-400 space-y-2">
+                <a href="{{ route('landing') }}" class="flex items-center gap-2 p-2 rounded-lg bg-white text-black hover:bg-slate-100 transition">
                     <i class="ri-external-link-line text-amber-400"></i> View Public Hotel Site
                 </a>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" class="w-full flex items-center gap-2 p-2 rounded-lg bg-rose-600/90 hover:bg-rose-700 text-white font-semibold transition cursor-pointer">
+                        <i class="ri-logout-box-r-line"></i> Log Out
+                    </button>
+                </form>
             </div>
         </aside>
 
