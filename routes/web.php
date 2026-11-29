@@ -128,8 +128,17 @@ Route::middleware('auth')->group(function () {
                         $booking->payments()->save($refund);
                     }
                 }
+                $previousStatus = $booking->status;
                 $booking->status = 'cancelled';
                 $booking->save();
+
+                \App\Services\AuditLogService::record(
+                    actionType: 'CANCELLATION',
+                    details: "Guest cancelled booking {$booking->reservation_code}",
+                    auditable: $booking,
+                    oldValues: ['status' => $previousStatus],
+                    newValues: ['status' => 'cancelled'],
+                );
             }, 3);
 
             return redirect()->route('guest.reservations.show', $id);
@@ -188,23 +197,26 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:access-admin'])
     Route::resource('rooms', RoomController::class);
 
     // Categories & Rates
-    Route::get('/categories', function () {
-        return view('admin.categories.index');
-    })->name('categories.index');
+    Route::get('/categories', [\App\Http\Controllers\Admin\CategoryController::class, 'index'])
+        ->name('categories.index');
+    Route::patch('/categories/{roomType}', [\App\Http\Controllers\Admin\CategoryController::class, 'update'])
+        ->name('categories.update');
 
     // Front Desk Reservations
-    Route::get('/reservations', [App\Http\Controllers\Admin\ReservationController::class, 'index'])
+     Route::get('/reservations', [App\Http\Controllers\Admin\ReservationController::class, 'index'])
         ->name('reservations.index');
-
-    Route::get('/reservations/create', function () {
-        return view('admin.reservations.create');
-    })->name('reservations.create');
-
+    Route::get('/reservations/create', [App\Http\Controllers\Admin\ReservationController::class, 'create'])
+        ->name('reservations.create');
+    Route::post('/reservations', [App\Http\Controllers\Admin\ReservationController::class, 'store'])
+        ->name('reservations.store');
     Route::get('/reservations/{reservation}', [App\Http\Controllers\Admin\ReservationController::class, 'show'])
         ->name('reservations.show');
     Route::patch('/reservations/{reservation}/confirm', [App\Http\Controllers\Admin\ReservationController::class, 'confirm'])
-        ->middleware(['auth', 'can:verify-payments'])
         ->name('reservations.confirm');
+    Route::patch('/reservations/{reservation}/check-in', [App\Http\Controllers\Admin\ReservationController::class, 'checkIn'])
+        ->name('reservations.check-in');
+    Route::patch('/reservations/{reservation}/check-out', [App\Http\Controllers\Admin\ReservationController::class, 'checkOut'])
+        ->name('reservations.check-out');
 
     // Payments & Invoice
     Route::middleware(['auth', 'can:verify-payments'])->group(function () {
@@ -222,6 +234,16 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:access-admin'])
             $updated = \App\Models\Payment::whereKey($payment->id)
                 ->where('type', 'payment')->where('status', 'pending')
                 ->update(['status' => 'verified', 'verified_by' => auth()->id(), 'paid_at' => now()]);
+
+            if ($updated) {
+                \App\Services\AuditLogService::record(
+                    actionType: 'PAYMENT_VERIFIED',
+                    details: "Verified payment #{$payment->id} (₱" . number_format((float) $payment->amount, 2) . ") for reservation #{$payment->reservation_id}",
+                    auditable: $payment,
+                    oldValues: ['status' => 'pending'],
+                    newValues: ['status' => 'verified'],
+                );
+            }    
 
             return redirect()->route('admin.payments.index')->with('status',
                 $updated ? 'Payment verified.' : 'This payment is no longer pending.');

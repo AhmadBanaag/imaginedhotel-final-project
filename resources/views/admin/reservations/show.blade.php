@@ -36,7 +36,23 @@
                     <button @disabled(!$canConfirm) class="w-full rounded-xl px-3 py-2 text-sm font-semibold transition duration-300 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-offset-2 active:scale-[0.98] {{ $canConfirm ? 'bg-[#06923E] text-white hover:bg-emerald-800' : 'cursor-not-allowed bg-slate-200 text-slate-500' }}">Confirm reservation</button>
                 </form>
                 @unless($canConfirm)<p class="mt-3 text-sm text-amber-800">Verify the payment first, then return here to confirm the reservation.</p>@endunless
-            @else<p class="mt-4 text-sm text-slate-600">This reservation is already <strong class="capitalize">{{ str_replace('_', ' ', $booking->status) }}</strong>.</p>@endif
+                        @elseif($booking->status === 'confirmed')
+                <form method="POST" action="{{ route('admin.reservations.check-in', $booking) }}" class="mt-4">
+                    @csrf @method('PATCH')
+                    <button class="w-full rounded-xl bg-purple-700 px-3 py-2 text-sm font-semibold text-white hover:bg-purple-800 transition cursor-pointer">
+                        Check In Guest
+                    </button>
+                </form>
+            @elseif($booking->status === 'checked_in')
+                <form method="POST" action="{{ route('admin.reservations.check-out', $booking) }}" class="mt-4">
+                    @csrf @method('PATCH')
+                    <button class="w-full rounded-xl bg-amber-500 px-3 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-600 transition cursor-pointer">
+                        Check Out Guest
+                    </button>
+                </form>
+            @else
+                <p class="mt-4 text-sm text-slate-600">This reservation is already <strong class="capitalize">{{ str_replace('_', ' ', $booking->status) }}</strong>.</p>
+            @endif
         </aside>
     </div>
 </div>

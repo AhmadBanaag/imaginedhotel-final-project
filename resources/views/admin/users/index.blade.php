@@ -78,7 +78,7 @@
                 <p class="text-xs text-slate-500 mt-0.5">Control account creation, role assignments, and account status.</p>
             </div>
             <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-[#06923E]">
-                {{ $users->count() }} {{ Str::plural('Account', $users->count()) }}
+                {{ $users->total() }} {{ Str::plural('Account', $users->count()) }}
             </span>
         </div>
 
@@ -153,6 +153,11 @@
                 </tbody>
             </table>
         </div>
+        @if ($users->hasPages())
+            <div class="p-4 border-t border-slate-100">
+                {{ $users->links() }}
+            </div>
+        @endif
     </div>
 
     <!-- Add Staff / User Modal -->

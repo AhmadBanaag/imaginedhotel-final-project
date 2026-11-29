@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Room;
 use App\Models\RoomType;
+use App\Services\AuditLogService;
 
 class RoomController extends Controller
 {
@@ -39,7 +40,9 @@ class RoomController extends Controller
             'status'       => 'required|in:available,booked,unavailable'
         ]);
 
-        Room::create($validated);
+        $room = Room::create($validated);
+
+        AuditLogService::record('ROOM_CREATED', "Added {$room->room_number} ({$room->status})", $room, null, $validated);
 
         return redirect()->route('admin.rooms.index')->with('success', 'New Room Unit Added Successfully!');
     }
@@ -75,7 +78,11 @@ class RoomController extends Controller
             'status'       => 'required|in:available,booked,unavailable'
         ]);
 
+        $oldValues = $room->only(['room_number', 'room_type_id', 'status']);
+
         $room->update($validated);
+
+        AuditLogService::record('ROOM_STATUS_CHANGE', "Updated {$room->room_number} (status: {$room->status})", $room, $oldValues, $validated);
 
         return redirect()->route('admin.rooms.index')->with('success', 'Room updated successfully!');
     }
@@ -85,7 +92,12 @@ class RoomController extends Controller
      */
     public function destroy(string $id)
     {
-        Room::destroy($id);
+        $room = Room::findOrFail($id);
+
+        AuditLogService::record('ROOM_DELETED', "Deleted {$room->room_number}", $room, $room->only(['room_number', 'room_type_id', 'status']));
+
+        $room->delete();
+        
         return redirect()->route('admin.rooms.index')->with('success', 'Room deleted successfully!');
     }
 }

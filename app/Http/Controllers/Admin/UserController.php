@@ -20,7 +20,8 @@ class UserController extends Controller
             ->with('role')
             ->filter($roleFilter, $search)
             ->latest('id')
-            ->get();
+            ->paginate(20)
+            ->withQueryString();
 
         $roles = UserRole::query()->orderBy('role_id')->get();
 
