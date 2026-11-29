@@ -1,7 +1,12 @@
 <?php
 
+use App\Http\Controllers\Admin\AuditLogController;
+use App\Http\Controllers\Admin\RoomController;
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReservationController;
+use App\Http\Controllers\Admin\ReportController;
+use App\Http\Controllers\RoomController as PublicRoomController;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use App\Models\Room;
@@ -17,14 +22,9 @@ Route::get('/signin', function () {
     return view('signin');
 })->name('signin');
 
-// Rooms Catalog & Detail (Open to all guests)
-Route::get('/rooms', function () {
-    return view('rooms.index');
-})->name('rooms.index');
-
-Route::get('/rooms/{id}', function ($id) {
-    return view('rooms.show', ['type' => $id]);
-})->name('rooms.show');
+// Rooms Catalog & Search (Open to all guests)
+Route::get('/rooms', [PublicRoomController::class, 'index'])
+    ->name('rooms.index');
 
 // Reservation Booking Flow
 Route::post('/reservations', [ReservationController::class, 'store'])
@@ -78,7 +78,6 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-    Route::get('/myprofile', [ProfileController::class, 'myProfile'])->name('profile.myProfile');
 
     // Guest Portal
     Route::prefix('guest')->name('guest.')->group(function () {
@@ -145,7 +144,7 @@ Route::middleware('auth')->group(function () {
 
 /*
 |--------------------------------------------------------------------------
-| Admin & Receptionist Backoffice Routes
+| Admin Backoffice Routes
 |--------------------------------------------------------------------------
 */
 
@@ -187,22 +186,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         return view('admin.dashboard', compact('rooms', 'reservations', 'viewTotals', 'ranges', 'days'));
     })->name('dashboard');
     // Room Inventory
-    // dummy routes
-    // Route::get('/rooms', function () {
-    //     return view('admin.rooms.index');
-    // })->name('rooms.index');
-    
-    // this is redundant and can cause issue since they are first before below i created
-    // Route::get('/rooms', function () {
-    //     return view('admin.rooms.index');
-    // })->name('rooms.index');
-
-    // Route::get('/rooms/create', function () {
-    //     return view('admin.rooms.create');
-    // })->name('rooms.create');
-
-    Route::resource('rooms', App\Http\Controllers\Admin\RoomController::class);  // to link to the admin room controller
-
+    Route::resource('rooms', RoomController::class);
 
     // Categories & Rates
     Route::get('/categories', function () {
@@ -214,7 +198,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         ->name('reservations.index');
 
     Route::get('/reservations/create', function () {
-        return view('reservations.create');
+        return view('admin.reservations.create');
     })->name('reservations.create');
 
     Route::get('/reservations/{reservation}', [App\Http\Controllers\Admin\ReservationController::class, 'show'])
@@ -226,10 +210,13 @@ Route::prefix('admin')->name('admin.')->group(function () {
     // Payments & Invoice
     Route::middleware(['auth', 'can:verify-payments'])->group(function () {
         Route::get('/payments', function () {
-            $payments = \App\Models\Payment::with(['reservation', 'paymentMethod'])
+            $payments = \App\Models\Payment::with(['reservation.guest', 'paymentMethod'])
                 ->where('type', 'payment')->latest('id')->paginate(25);
+            $verifiedTotal = \App\Models\Payment::where('type', 'payment')->where('status', 'verified')->sum('amount');
+            $pendingCount = \App\Models\Payment::where('type', 'payment')->where('status', 'pending')->count();
+            $refundedTotal = \App\Models\Payment::where('type', 'refund')->sum('amount');
 
-            return view('admin.payments.index', compact('payments'));
+            return view('admin.payments.index', compact('payments', 'verifiedTotal', 'pendingCount', 'refundedTotal'));
         })->name('payments.index');
 
         Route::patch('/payments/{payment}/verify', function (\App\Models\Payment $payment) {
@@ -247,23 +234,16 @@ Route::prefix('admin')->name('admin.')->group(function () {
         ->name('payments.invoice');
 
     // Monthly Reports
-    Route::get('/reports', function () {
-        return view('admin.reports.index');
-    })->name('reports.index');
+    Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
 
     // Audit Trails
-    Route::get('/audit-trails', function () {
-        return view('admin.audit-trails.index');
-    })->name('audit-trails.index');
-    //goneeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
-    // // User Management
-    // Route::get('/users', function () {
-    //     return view('admin.users.index');
-    // })->name('users.index');
-    //this is the new one: to link to the admin user controller
-    Route::get('/users', [App\Http\Controllers\Admin\UserController::class, 'index'])->name('users.index');
-    //is it connected properly??????????????????
-    Route::patch('/users/{id}/toggle-status', [App\Http\Controllers\Admin\UserController::class, 'toggleStatus'])->name('users.toggle-status');
+    Route::get('/audit-trails', [AuditLogController::class, 'index'])->name('audit-trails.index');
+
+    // User Management
+    Route::get('/users', [UserController::class, 'index'])->name('users.index');
+    Route::post('/users', [UserController::class, 'store'])->name('users.store');
+    Route::patch('/users/{user}/role', [UserController::class, 'updateRole'])->name('users.update-role');
+    Route::patch('/users/{id}/toggle-status', [UserController::class, 'toggleStatus'])->name('users.toggle-status');
     
 
 });

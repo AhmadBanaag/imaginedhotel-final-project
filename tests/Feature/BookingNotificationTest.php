@@ -3,12 +3,23 @@
 use App\Models\Guest;
 use App\Models\Payment;
 use App\Models\Reservation;
-use Database\Seeders\ImaginedHotelInitialSeeder;
 use Illuminate\Support\Facades\DB;
 
 it('shows saved bookings, pending payments and cancellations once in the bell', function () {
-    $this->seed(ImaginedHotelInitialSeeder::class);
-    $room = DB::table('rooms')->where('room_number', 'Room 101')->value('room_id');
+    $roomTypeId = DB::table('room_types')->insertGetId([
+        'name' => 'Single-bed-room',
+        'PricePerNight' => 999,
+        'maxGuest' => 1,
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+    $room = DB::table('rooms')->insertGetId([
+        'room_type_id' => $roomTypeId,
+        'room_number' => 'Room 101',
+        'status' => 'available',
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
     $guest = Guest::create(['first_name' => 'Test', 'last_name' => 'Guest',
         'phone_number' => '000', 'email' => 'guest@example.test']);
     $reservation = new Reservation;

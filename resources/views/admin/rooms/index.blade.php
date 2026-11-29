@@ -13,7 +13,7 @@
     $singleCount = $rooms->filter(fn($r) => str_contains(strtolower($r->roomType->name ?? ''), 'single'))->count();
     $doubleCount = $rooms->filter(fn($r) => str_contains(strtolower($r->roomType->name ?? ''), 'double'))->count();
     $familyCount = $rooms->filter(fn($r) => str_contains(strtolower($r->roomType->name ?? ''), 'family'))->count();
-    $superiorCount = $rooms->filter(fn($r) => str_contains(strtolower($r->roomType->name ?? ''), 'superior') || str_contains(strtolower($r->roomType->name ?? ''), 'deluxe') || str_contains(strtolower($r->roomType->name ?? ''), 'suite'))->count();
+    $deluxeCount = $rooms->filter(fn($r) => str_contains(strtolower($r->roomType->name ?? ''), 'deluxe') || str_contains(strtolower($r->roomType->name ?? ''), 'superior') || str_contains(strtolower($r->roomType->name ?? ''), 'suite'))->count();
 @endphp
 
 <div class="space-y-6" x-data="{
@@ -102,8 +102,8 @@
                 <button type="button" @click="filterCategory = 'family'" :class="filterCategory === 'family' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'" class="px-3 py-1.5 rounded-lg font-semibold transition cursor-pointer">
                     Family Room ({{ $familyCount }})
                 </button>
-                <button type="button" @click="filterCategory = 'superior'" :class="filterCategory === 'superior' ? 'bg-[#EDC92C] text-slate-950' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'" class="px-3 py-1.5 rounded-lg font-semibold transition cursor-pointer">
-                    Superior / Suite ({{ $superiorCount }})
+                <button type="button" @click="filterCategory = 'deluxe'" :class="filterCategory === 'deluxe' ? 'bg-[#EDC92C] text-slate-950' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'" class="px-3 py-1.5 rounded-lg font-semibold transition cursor-pointer">
+                    Deluxe Room ({{ $deluxeCount }})
                 </button>
             </div>
 
@@ -146,12 +146,12 @@
                                 ? $room->room_number
                                 : 'Room ' . $room->room_number;
                             $categoryName = $room->roomType->name ?? 'Unassigned';
-                            $isSuperior = str_contains(strtolower($categoryName), 'superior') || str_contains(strtolower($categoryName), 'suite');
+                            $isDeluxe = str_contains(strtolower($categoryName), 'deluxe') || str_contains(strtolower($categoryName), 'superior') || str_contains(strtolower($categoryName), 'suite');
                             $statusLower = strtolower($room->status);
                         @endphp
-                        <tr class="hover:bg-slate-50/80 transition {{ $isSuperior ? 'bg-amber-50/30' : '' }}"
+                        <tr class="hover:bg-slate-50/80 transition {{ $isDeluxe ? 'bg-amber-50/30' : '' }}"
                             x-show="matchesFilter(@js($formattedNumber), @js($categoryName), @js($statusLower))">
-                            <td class="py-3 px-5 font-mono font-bold {{ $isSuperior ? 'text-amber-700' : 'text-slate-900' }}">
+                            <td class="py-3 px-5 font-mono font-bold {{ $isDeluxe ? 'text-amber-700' : 'text-slate-900' }}">
                                 {{ $formattedNumber }}
                             </td>
                             <td class="py-3 px-5 font-semibold text-slate-900">

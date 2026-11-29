@@ -18,7 +18,7 @@ class ReservationService
     {
         $categories = [
             'single' => 'Single-bed-room', 'double' => 'Double-bed-room',
-            'family' => 'Family-Room', 'superior' => 'Suite',
+            'family' => 'Family-Room', 'deluxe' => 'Deluxe-Room',
         ];
 
         return DB::transaction(function () use ($details, $userId, $categories) {
