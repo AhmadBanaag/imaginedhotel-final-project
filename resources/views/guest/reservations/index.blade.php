@@ -20,7 +20,7 @@
                 <thead>
                     <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase tracking-wider font-semibold">
                         <th class="py-4 px-6">Booking Code</th>
-                        <th class="py-4 px-6">Room</t   h>
+                        <th class="py-4 px-6">Room</th>
                         <th class="py-4 px-6">Check-in / Check-out</th>
                         <th class="py-4 px-6">Stay total</th>
                         <th class="py-4 px-6">Status</th>

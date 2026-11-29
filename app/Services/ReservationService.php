@@ -2,15 +2,15 @@
 
 namespace App\Services;
 
+use App\Domain\Billing\StayQuote;
 use App\Models\Guest;
 use App\Models\Reservation;
 use App\Models\Room;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
-use Carbon\CarbonImmutable;
-use App\Domain\Billing\StayQuote;
 
 class ReservationService
 {

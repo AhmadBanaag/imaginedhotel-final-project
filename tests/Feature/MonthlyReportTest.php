@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\User;
 use App\Services\MonthlyReportService;
 use Illuminate\Support\Facades\DB;
 
@@ -67,7 +68,7 @@ test('admin reports page and record audit log', function () {
         'created_at' => now(),
         'updated_at' => now(),
     ]);
-    $admin = \App\Models\User::factory()->create(['role_id' => $adminRoleId, 'is_active' => true]);
+    $admin = User::factory()->create(['role_id' => $adminRoleId, 'is_active' => true]);
 
     $this->actingAs($admin)
         ->get(route('admin.reports.index', ['month' => '2026-11']))

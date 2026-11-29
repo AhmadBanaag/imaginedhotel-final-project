@@ -29,9 +29,9 @@ class ImaginedHotelInitialSeeder extends Seeder
                 ['name' => $type['name']],
                 [
                     'PricePerNight' => $type['PricePerNight'],
-                    'maxGuest'      => $type['maxGuest'],
-                    'created_at'    => now(),
-                    'updated_at'    => now(),
+                    'maxGuest' => $type['maxGuest'],
+                    'created_at' => now(),
+                    'updated_at' => now(),
                 ]
             );
 
@@ -56,9 +56,9 @@ class ImaginedHotelInitialSeeder extends Seeder
                 ['room_number' => $room['room_number']],
                 [
                     'room_type_id' => $room['room_type_id'],
-                    'status'       => $room['status'],
-                    'created_at'   => now(),
-                    'updated_at'   => now(),
+                    'status' => $room['status'],
+                    'created_at' => now(),
+                    'updated_at' => now(),
                 ]
             );
         }
@@ -71,8 +71,8 @@ class ImaginedHotelInitialSeeder extends Seeder
                 ['name' => $method['name']],
                 [
                     'down_payment_percent' => $method['down_payment_percent'],
-                    'created_at'           => now(),
-                    'updated_at'           => now(),
+                    'created_at' => now(),
+                    'updated_at' => now(),
                 ]
             );
         }

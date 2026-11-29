@@ -3,6 +3,7 @@
 use App\Models\AuditLog;
 use App\Models\User;
 use App\Services\AuditLogService;
+use Illuminate\Support\Facades\DB;
 
 test('audit log service records an event with actor, morph target, and json diffs', function () {
     $admin = User::factory()->create(['name' => 'Ahmad Banaag']);
@@ -22,12 +23,12 @@ test('audit log service records an event with actor, morph target, and json diff
         ->and($log->new_values)->toBe(['status' => 'unavailable']);
 
     $this->assertDatabaseHas('audit_logs', [
-        'user_id'        => $admin->id,
-        'actor_name'     => 'Ahmad Banaag',
-        'action_type'    => 'ROOM_STATUS_CHANGE',
+        'user_id' => $admin->id,
+        'actor_name' => 'Ahmad Banaag',
+        'action_type' => 'ROOM_STATUS_CHANGE',
         'auditable_type' => User::class,
-        'auditable_id'   => $admin->id,
-        'details'        => 'Marked Room 105 as Unavailable',
+        'auditable_id' => $admin->id,
+        'details' => 'Marked Room 105 as Unavailable',
     ]);
 });
 
@@ -42,7 +43,7 @@ test('audit log service falls back to System / Guest when unauthenticated', func
 });
 
 test('admin audit trails page renders and filters by action_type and search query', function () {
-    $adminRoleId = \Illuminate\Support\Facades\DB::table('user_roles')->insertGetId([
+    $adminRoleId = DB::table('user_roles')->insertGetId([
         'role_name' => 'admin',
         'created_at' => now(),
         'updated_at' => now(),

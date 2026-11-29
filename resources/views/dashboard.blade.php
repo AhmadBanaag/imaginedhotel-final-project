@@ -42,15 +42,11 @@
                 </div>
 
                 <div class="flex flex-wrap items-center gap-3">
-                   
                     <a href="#rooms-section" class="inline-flex items-center px-4 py-2.5 text-sm font-semibold rounded-xl text-white bg-[#06923E] hover:bg-[#057a34] shadow-sm transition">
                         <i class="ri-search-line mr-1.5"></i> Browse Rooms
                     </a>
                 </div>
             </div>
-
-            <!-- Showcase of Imagined Hotel Rooms -->
-
 
             <!-- Room Management Showcase: Dynamic Room Inventory Catalog -->
             <div id="rooms-section" class="space-y-6 pt-4">

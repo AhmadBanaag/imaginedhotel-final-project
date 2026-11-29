@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+
 // so it matches the migration file and the database table
 #[Fillable(['name', 'email', 'password', 'role_id', 'first_name', 'last_name', 'phone', 'is_active'])]
 #[Hidden(['password', 'remember_token'])]
@@ -55,7 +56,7 @@ class User extends Authenticatable
         return $query
             ->when(filled($roleId), fn (Builder $q) => $q->where('role_id', $roleId))
             ->when(filled($search), function (Builder $q) use ($search) {
-                $term = '%' . trim($search) . '%';
+                $term = '%'.trim($search).'%';
                 $q->where(function (Builder $sub) use ($term) {
                     $sub->where('name', 'like', $term)
                         ->orWhere('first_name', 'like', $term)

@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use App\Models\Room;
 use App\Models\RoomType;
 use App\Services\AuditLogService;
+use Illuminate\Http\Request;
 
 class RoomController extends Controller
 {
@@ -17,6 +17,7 @@ class RoomController extends Controller
     {
         $rooms = Room::with('roomType')->get();
         $roomTypes = RoomType::all();
+
         return view('admin.rooms.index', compact('rooms', 'roomTypes'));
     }
 
@@ -26,6 +27,7 @@ class RoomController extends Controller
     public function create()
     {
         $roomTypes = RoomType::all();
+
         return view('admin.rooms.create', compact('roomTypes'));
     }
 
@@ -33,11 +35,11 @@ class RoomController extends Controller
      * Store a newly created resource in storage.
      */
     public function store(Request $request)
-    {   
+    {
         $validated = $request->validate([
-            'room_number'  => 'required|string|unique:rooms,room_number',
+            'room_number' => 'required|string|unique:rooms,room_number',
             'room_type_id' => 'required|exists:room_types,room_type_id',
-            'status'       => 'required|in:available,booked,unavailable'
+            'status' => 'required|in:available,booked,unavailable',
         ]);
 
         $room = Room::create($validated);
@@ -62,6 +64,7 @@ class RoomController extends Controller
     {
         $room = Room::findOrFail($id);
         $roomTypes = RoomType::all();
+
         return view('admin.rooms.edit', compact('room', 'roomTypes'));
     }
 
@@ -73,9 +76,9 @@ class RoomController extends Controller
         $room = Room::findOrFail($id);
 
         $validated = $request->validate([
-            'room_number'  => 'required|string|unique:rooms,room_number,' . $id . ',room_id',
+            'room_number' => 'required|string|unique:rooms,room_number,'.$id.',room_id',
             'room_type_id' => 'required|exists:room_types,room_type_id',
-            'status'       => 'required|in:available,booked,unavailable'
+            'status' => 'required|in:available,booked,unavailable',
         ]);
 
         $oldValues = $room->only(['room_number', 'room_type_id', 'status']);
@@ -102,7 +105,7 @@ class RoomController extends Controller
         AuditLogService::record('ROOM_DELETED', "Deleted {$room->room_number}", $room, $room->only(['room_number', 'room_type_id', 'status']));
 
         $room->delete();
-        
+
         return redirect()->route('admin.rooms.index')->with('success', 'Room deleted successfully!');
     }
 }

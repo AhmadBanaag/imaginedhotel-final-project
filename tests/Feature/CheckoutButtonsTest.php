@@ -1,6 +1,8 @@
 <?php
 
+use App\Models\RoomType;
 use App\Models\User;
+use Database\Seeders\ImaginedHotelInitialSeeder;
 
 it('connects guest checkout to the form and returns a signed-in customer to their room', function () {
     $checkout = route('reservations.create', ['room_type' => 'double']);
@@ -17,9 +19,9 @@ it('connects guest checkout to the form and returns a signed-in customer to thei
 });
 
 it('uses live database room category rates on the customer checkout page', function () {
-    $this->seed(\Database\Seeders\ImaginedHotelInitialSeeder::class);
+    $this->seed(ImaginedHotelInitialSeeder::class);
 
-    \App\Models\RoomType::where('name', 'Single-bed-room')->update(['PricePerNight' => 1450]);
+    RoomType::where('name', 'Single-bed-room')->update(['PricePerNight' => 1450]);
 
     $this->get(route('reservations.create', ['room_type' => 'single']))
         ->assertOk()

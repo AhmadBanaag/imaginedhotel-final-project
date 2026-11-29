@@ -1,16 +1,25 @@
 <?php
 
 use App\Http\Controllers\Admin\AuditLogController;
+use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\PaymentController as AdminPaymentController;
+use App\Http\Controllers\Admin\ReportController;
+use App\Http\Controllers\Admin\ReservationController as AdminReservationController;
 use App\Http\Controllers\Admin\RoomController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReservationController;
-use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\RoomController as PublicRoomController;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Route;
+use App\Models\Payment;
+use App\Models\Reservation;
 use App\Models\Room;
 use App\Models\RoomType;
+use App\Services\AuditLogService;
+use App\Services\PaymentService;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Validation\ValidationException;
 
 // Public Hotel Landing Page (Accessible by all guests without login)
 Route::get('/', function () {
@@ -68,8 +77,7 @@ Route::get('/dashboard', function () {
 
     // Default / unregistered guest portal fallback
     return redirect()->route('guest.dashboard');
-    })->middleware(['auth', 'verified'])->name('dashboard');   
-    
+})->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
     // Breeze Profile Routes
@@ -79,7 +87,7 @@ Route::middleware('auth')->group(function () {
 
     // Guest Portal
     Route::prefix('guest')->name('guest.')->group(function () {
-        $ownBookings = fn () => \App\Models\Reservation::with(['room.roomType', 'guest'])
+        $ownBookings = fn () => Reservation::with(['room.roomType', 'guest'])
             ->whereHas('guest', fn ($query) => $query->where('user_id', auth()->id()));
 
         Route::get('/dashboard', function () use ($ownBookings) {
@@ -107,9 +115,9 @@ Route::middleware('auth')->group(function () {
                 }
                 abort_unless($booking->canCancel(), 409);
                 $payments = $booking->payments()->where('type', 'payment')->lockForUpdate()->get();
-                $refunds = app(\App\Services\PaymentService::class)->refundAmounts($payments);
+                $refunds = app(PaymentService::class)->refundAmounts($payments);
                 if ((string) request('refund_centavos') !== (string) array_sum($refunds)) {
-                    throw \Illuminate\Validation\ValidationException::withMessages([
+                    throw ValidationException::withMessages([
                         'refund_centavos' => 'The refund amount changed. Review it and confirm again.',
                     ]);
                 }
@@ -119,7 +127,7 @@ Route::middleware('auth')->group(function () {
                         $payment->save();
                     }
                     if (($refunds[$payment->id] ?? 0) > 0) {
-                        $refund = new \App\Models\Payment;
+                        $refund = new Payment;
                         $refund->payment_method_id = $payment->payment_method_id;
                         $refund->type = 'refund';
                         $refund->status = 'pending';
@@ -131,7 +139,7 @@ Route::middleware('auth')->group(function () {
                 $booking->status = 'cancelled';
                 $booking->save();
 
-                \App\Services\AuditLogService::record(
+                AuditLogService::record(
                     actionType: 'CANCELLATION',
                     details: "Guest cancelled booking {$booking->reservation_code}",
                     auditable: $booking,
@@ -156,7 +164,7 @@ Route::middleware('auth')->group(function () {
 */
 
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:access-admin'])->group(function () {
-   // Dashboard & Metrics
+    // Dashboard & Metrics
     Route::get('/dashboard', function () {
         $today = now('Asia/Manila')->toImmutable()->startOfDay();
         $ranges = [7 => 'Last 7 days', 21 => 'Last 3 weeks', 30 => 'Last month', 90 => 'Last 3 months'];
@@ -187,69 +195,70 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:access-admin'])
         }
 
         $rooms = Room::with('roomType')->get();
-        $reservations = \App\Models\Reservation::with(['guest', 'room.roomType', 'payments.paymentMethod'])
+        $reservations = Reservation::with(['guest', 'room.roomType', 'payments.paymentMethod'])
             ->latest('id')->take(10)->get();
 
         return view('admin.dashboard', compact('rooms', 'reservations', 'viewTotals', 'ranges', 'days'));
     })->name('dashboard');
+
     // Room Inventory
     Route::resource('rooms', RoomController::class);
 
     // Categories & Rates
-    Route::get('/categories', [\App\Http\Controllers\Admin\CategoryController::class, 'index'])
+    Route::get('/categories', [CategoryController::class, 'index'])
         ->name('categories.index');
-    Route::patch('/categories/{roomType}', [\App\Http\Controllers\Admin\CategoryController::class, 'update'])
+    Route::patch('/categories/{roomType}', [CategoryController::class, 'update'])
         ->name('categories.update');
 
     // Front Desk Reservations
-     Route::get('/reservations', [App\Http\Controllers\Admin\ReservationController::class, 'index'])
+    Route::get('/reservations', [AdminReservationController::class, 'index'])
         ->name('reservations.index');
-    Route::get('/reservations/create', [App\Http\Controllers\Admin\ReservationController::class, 'create'])
+    Route::get('/reservations/create', [AdminReservationController::class, 'create'])
         ->name('reservations.create');
-    Route::post('/reservations', [App\Http\Controllers\Admin\ReservationController::class, 'store'])
+    Route::post('/reservations', [AdminReservationController::class, 'store'])
         ->name('reservations.store');
-    Route::get('/reservations/{reservation}', [App\Http\Controllers\Admin\ReservationController::class, 'show'])
+    Route::get('/reservations/{reservation}', [AdminReservationController::class, 'show'])
         ->name('reservations.show');
-    Route::patch('/reservations/{reservation}/confirm', [App\Http\Controllers\Admin\ReservationController::class, 'confirm'])
+    Route::patch('/reservations/{reservation}/confirm', [AdminReservationController::class, 'confirm'])
         ->name('reservations.confirm');
-    Route::patch('/reservations/{reservation}/check-in', [App\Http\Controllers\Admin\ReservationController::class, 'checkIn'])
+    Route::patch('/reservations/{reservation}/check-in', [AdminReservationController::class, 'checkIn'])
         ->name('reservations.check-in');
-    Route::patch('/reservations/{reservation}/check-out', [App\Http\Controllers\Admin\ReservationController::class, 'checkOut'])
+    Route::patch('/reservations/{reservation}/check-out', [AdminReservationController::class, 'checkOut'])
         ->name('reservations.check-out');
 
     // Payments & Invoice
     Route::middleware(['auth', 'can:verify-payments'])->group(function () {
         Route::get('/payments', function () {
-            $payments = \App\Models\Payment::with(['reservation.guest', 'paymentMethod'])
+            $payments = Payment::with(['reservation.guest', 'paymentMethod'])
                 ->where('type', 'payment')->latest('id')->paginate(25);
-            $verifiedTotal = \App\Models\Payment::where('type', 'payment')->where('status', 'verified')->sum('amount');
-            $pendingCount = \App\Models\Payment::where('type', 'payment')->where('status', 'pending')->count();
-            $refundedTotal = \App\Models\Payment::where('type', 'refund')->sum('amount');
+            $verifiedTotal = Payment::where('type', 'payment')->where('status', 'verified')->sum('amount');
+            $pendingCount = Payment::where('type', 'payment')->where('status', 'pending')->count();
+            $refundedTotal = Payment::where('type', 'refund')->sum('amount');
 
             return view('admin.payments.index', compact('payments', 'verifiedTotal', 'pendingCount', 'refundedTotal'));
         })->name('payments.index');
 
-        Route::patch('/payments/{payment}/verify', function (\App\Models\Payment $payment) {
-            $updated = \App\Models\Payment::whereKey($payment->id)
+        Route::patch('/payments/{payment}/verify', function (Payment $payment) {
+            $updated = Payment::whereKey($payment->id)
                 ->where('type', 'payment')->where('status', 'pending')
                 ->update(['status' => 'verified', 'verified_by' => auth()->id(), 'paid_at' => now()]);
 
             if ($updated) {
-                \App\Services\AuditLogService::record(
+                AuditLogService::record(
                     actionType: 'PAYMENT_VERIFIED',
-                    details: "Verified payment #{$payment->id} (₱" . number_format((float) $payment->amount, 2) . ") for reservation #{$payment->reservation_id}",
+                    details: "Verified payment #{$payment->id} (₱".number_format((float) $payment->amount, 2).") for reservation #{$payment->reservation_id}",
                     auditable: $payment,
                     oldValues: ['status' => 'pending'],
                     newValues: ['status' => 'verified'],
                 );
-            }    
+            }
 
             return redirect()->route('admin.payments.index')->with('status',
                 $updated ? 'Payment verified.' : 'This payment is no longer pending.');
         })->name('payments.verify');
     });
 
-    Route::get('/payments/{payment}/invoice', [App\Http\Controllers\Admin\PaymentController::class, 'invoice'])
+    Route::get('/payments/{payment}/invoice', [AdminPaymentController::class, 'invoice'])
         ->middleware(['auth', 'can:verify-payments'])
         ->name('payments.invoice');
 
@@ -264,9 +273,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:access-admin'])
     Route::post('/users', [UserController::class, 'store'])->name('users.store');
     Route::patch('/users/{user}/role', [UserController::class, 'updateRole'])->name('users.update-role');
     Route::patch('/users/{id}/toggle-status', [UserController::class, 'toggleStatus'])->name('users.toggle-status');
-    
 
 });
 
-
-require __DIR__ . '/auth.php';
+require __DIR__.'/auth.php';

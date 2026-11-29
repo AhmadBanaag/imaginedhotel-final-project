@@ -23,28 +23,28 @@ class DemoDataSeeder extends Seeder
         $admin = User::firstOrCreate(
             ['email' => 'admin@imaginedhotel.com'],
             [
-                'name'              => 'ImaginedHotel Admin',
-                'first_name'        => 'ImaginedHotel',
-                'last_name'         => 'Admin',
-                'phone'             => '09170000001',
-                'role_id'           => $adminRoleId,
-                'is_active'         => true,
+                'name' => 'ImaginedHotel Admin',
+                'first_name' => 'ImaginedHotel',
+                'last_name' => 'Admin',
+                'phone' => '09170000001',
+                'role_id' => $adminRoleId,
+                'is_active' => true,
                 'email_verified_at' => now(),
-                'password'          => Hash::make('password'),
+                'password' => Hash::make('password'),
             ]
         );
 
         $customer = User::firstOrCreate(
             ['email' => 'guest@imaginedhotel.com'],
             [
-                'name'              => 'Maria Santos',
-                'first_name'        => 'Maria',
-                'last_name'         => 'Santos',
-                'phone'             => '09171234567',
-                'role_id'           => $customerRoleId,
-                'is_active'         => true,
+                'name' => 'Maria Santos',
+                'first_name' => 'Maria',
+                'last_name' => 'Santos',
+                'phone' => '09171234567',
+                'role_id' => $customerRoleId,
+                'is_active' => true,
                 'email_verified_at' => now(),
-                'password'          => Hash::make('password'),
+                'password' => Hash::make('password'),
             ]
         );
 

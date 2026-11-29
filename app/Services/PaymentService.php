@@ -16,8 +16,8 @@ class PaymentService
     public function resolveChannel(string $method): PaymentChannelInterface
     {
         return match (strtolower(trim($method))) {
-            'otc' => new OtcPaymentChannel(),
-            'ewallet', 'e-wallet' => new EwalletPaymentChannel(),
+            'otc' => new OtcPaymentChannel,
+            'ewallet', 'e-wallet' => new EwalletPaymentChannel,
             default => throw new InvalidArgumentException("Unsupported payment method [{$method}]."),
         };
     }
@@ -42,7 +42,7 @@ class PaymentService
 
     public function calculateOtcDepositInCentavos(int $totalInCentavos): int
     {
-        return (new OtcPaymentChannel())->calculateInitialChargeInCentavos($totalInCentavos);
+        return (new OtcPaymentChannel)->calculateInitialChargeInCentavos($totalInCentavos);
     }
 
     public function refundAmounts(iterable $payments): array
@@ -58,6 +58,7 @@ class PaymentService
                 $allocated = $total;
             }
         }
+
         return $amounts;
     }
 

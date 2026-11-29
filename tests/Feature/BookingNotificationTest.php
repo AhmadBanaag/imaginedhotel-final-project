@@ -3,6 +3,7 @@
 use App\Models\Guest;
 use App\Models\Payment;
 use App\Models\Reservation;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
 it('shows saved bookings, pending payments and cancellations once in the bell', function () {
@@ -51,7 +52,7 @@ it('shows saved bookings, pending payments and cancellations once in the bell', 
         'created_at' => now(),
         'updated_at' => now(),
     ]);
-    $admin = \App\Models\User::factory()->create(['role_id' => $adminRoleId, 'is_active' => true]);
+    $admin = User::factory()->create(['role_id' => $adminRoleId, 'is_active' => true]);
 
     $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk()
         ->assertSee("Reservation #{$reservation->id} was booked.")

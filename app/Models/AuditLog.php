@@ -51,7 +51,7 @@ class AuditLog extends Model
         return $query
             ->when($actionType && $actionType !== 'ALL', fn (Builder $q) => $q->where('action_type', $actionType))
             ->when(filled($search), function (Builder $q) use ($search) {
-                $term = '%' . trim($search) . '%';
+                $term = '%'.trim($search).'%';
                 $q->where(function (Builder $sub) use ($term) {
                     $sub->where('actor_name', 'like', $term)
                         ->orWhere('action_type', 'like', $term)

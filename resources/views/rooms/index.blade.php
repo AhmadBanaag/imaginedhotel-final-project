@@ -37,7 +37,6 @@
         @endif
 
         <!-- Room Results Grid -->
-               <!-- Room Results Grid (Dashboard Card Layout) -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             @forelse ($categories as $category)
                 @php

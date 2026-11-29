@@ -8,8 +8,8 @@ use App\Domain\Payments\PaymentChannelInterface;
 use Carbon\CarbonImmutable;
 
 it('implements PaymentChannelInterface polymorphically through AbstractPaymentChannel', function () {
-    $otc = new OtcPaymentChannel();
-    $ewallet = new EwalletPaymentChannel();
+    $otc = new OtcPaymentChannel;
+    $ewallet = new EWalletPaymentChannel;
 
     expect($otc)->toBeInstanceOf(PaymentChannelInterface::class)
         ->and($otc)->toBeInstanceOf(AbstractPaymentChannel::class)
@@ -24,10 +24,10 @@ it('implements PaymentChannelInterface polymorphically through AbstractPaymentCh
 });
 
 it('enforces channel invariants against non-positive totals and blank e-wallet references', function () {
-    expect(fn () => (new OtcPaymentChannel())->calculateInitialChargeInCentavos(0))
+    expect(fn () => (new OtcPaymentChannel)->calculateInitialChargeInCentavos(0))
         ->toThrow(InvalidArgumentException::class);
 
-    expect(fn () => (new EwalletPaymentChannel())->resolveReference('   '))
+    expect(fn () => (new EWalletPaymentChannel)->resolveReference('   '))
         ->toThrow(InvalidArgumentException::class);
 });
 

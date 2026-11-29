@@ -26,11 +26,11 @@ class Payment extends Model
 
     public function reservation(): BelongsTo
     {
-    return $this->belongsTo(Reservation::class);
+        return $this->belongsTo(Reservation::class);
     }
 
     public function paymentMethod(): BelongsTo
     {
-    return $this->belongsTo(PaymentMethod::class);
+        return $this->belongsTo(PaymentMethod::class);
     }
 }

@@ -48,16 +48,16 @@ class RoomSearchService
                     ->count();
 
                 return [
-                    'room_type_id'    => $roomType->room_type_id,
-                    'slug'            => $slug,
-                    'name'            => $meta['display_name'],
-                    'rate'            => (float) $roomType->PricePerNight,
-                    'max_guest'       => (int) $roomType->maxGuest,
+                    'room_type_id' => $roomType->room_type_id,
+                    'slug' => $slug,
+                    'name' => $meta['display_name'],
+                    'rate' => (float) $roomType->PricePerNight,
+                    'max_guest' => (int) $roomType->maxGuest,
                     'available_units' => $availableUnits,
-                    'description'     => $meta['description'],
-                    'amenities'       => $meta['amenities'],
-                    'image_class'     => $meta['image_class'],
-                    'is_vip'          => $slug === 'deluxe',
+                    'description' => $meta['description'],
+                    'amenities' => $meta['amenities'],
+                    'image_class' => $meta['image_class'],
+                    'is_vip' => $slug === 'deluxe',
                 ];
             })
             ->filter(fn (array $cat) => $cat['available_units'] > 0)
@@ -99,33 +99,33 @@ class RoomSearchService
         return match ($slug) {
             'single' => [
                 'display_name' => 'Single-bed Room',
-                'description'  => 'Single bed, private bathroom with shower & toiletries, flat screen TV, AC.',
-                'amenities'    => ['Free WiFi', 'AC', 'TV'],
-                'image_class'  => "bg-[url('../assets/images/rooms/single-bed-room.jpg')]",
+                'description' => 'Single bed, private bathroom with shower & toiletries, flat screen TV, AC.',
+                'amenities' => ['Free WiFi', 'AC', 'TV'],
+                'image_class' => "bg-[url('../assets/images/rooms/single-bed-room.jpg')]",
             ],
             'double' => [
                 'display_name' => 'Double-bed Room',
-                'description'  => 'Double bed, ample wardrobe storage, air-conditioned, shower & toiletries.',
-                'amenities'    => ['Free WiFi', 'AC', 'TV'],
-                'image_class'  => "bg-[url('../assets/images/rooms/double-bed-room.jpg')]",
+                'description' => 'Double bed, ample wardrobe storage, air-conditioned, shower & toiletries.',
+                'amenities' => ['Free WiFi', 'AC', 'TV'],
+                'image_class' => "bg-[url('../assets/images/rooms/double-bed-room.jpg')]",
             ],
             'family' => [
                 'display_name' => 'Family Room',
-                'description'  => '2 Double-beds, 1 Single-large bed, baby crib, shower & toiletries, WiFi.',
-                'amenities'    => ['Crib', 'WiFi', 'AC'],
-                'image_class'  => "bg-[url('../assets/images/rooms/family-room.jpg')]",
+                'description' => '2 Double-beds, 1 Single-large bed, baby crib, shower & toiletries, WiFi.',
+                'amenities' => ['Crib', 'WiFi', 'AC'],
+                'image_class' => "bg-[url('../assets/images/rooms/family-room.jpg')]",
             ],
             'deluxe' => [
                 'display_name' => 'Deluxe Room',
-                'description'  => 'Massage chairs, private balcony, living room, refrigerator, washer, microwave.',
-                'amenities'    => ['Massage Chair', 'Balcony', 'Kitchenette'],
-                'image_class'  => "bg-[url('../assets/images/rooms/deluxe-room-1.webp')]",
+                'description' => 'Massage chairs, private balcony, living room, refrigerator, washer, microwave.',
+                'amenities' => ['Massage Chair', 'Balcony', 'Kitchenette'],
+                'image_class' => "bg-[url('../assets/images/rooms/deluxe-room-1.webp')]",
             ],
             default => [
                 'display_name' => $fallbackName,
-                'description'  => 'Comfortable hotel room at ImaginedHotel.',
-                'amenities'    => ['Free WiFi', 'AC'],
-                'image_class'  => "bg-[url('../assets/images/rooms/single-bed-room.jpg')]",
+                'description' => 'Comfortable hotel room at ImaginedHotel.',
+                'amenities' => ['Free WiFi', 'AC'],
+                'image_class' => "bg-[url('../assets/images/rooms/single-bed-room.jpg')]",
             ],
         };
     }

@@ -12,6 +12,7 @@ class RoomType extends Model
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
+
     protected $primaryKey = 'room_type_id';
 
     public function rooms()

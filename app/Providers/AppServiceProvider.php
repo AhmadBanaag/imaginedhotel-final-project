@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -21,8 +23,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        \Illuminate\Support\Facades\Gate::define('access-admin', fn (\App\Models\User $user) => $user->isAdmin());
-        \Illuminate\Support\Facades\Gate::define('verify-payments', fn (\App\Models\User $user) => $user->isAdmin());
+        Gate::define('access-admin', fn (User $user) => $user->isAdmin());
+        Gate::define('verify-payments', fn (User $user) => $user->isAdmin());
 
         View::composer('layouts.admin', function ($view) {
             $view->with('notifications', DB::table('admin_notifications')

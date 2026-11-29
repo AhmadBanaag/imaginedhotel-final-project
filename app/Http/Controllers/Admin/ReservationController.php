@@ -3,16 +3,16 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Reservation;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Gate;
 use App\Http\Requests\StoreReservationRequest;
+use App\Models\Reservation;
 use App\Models\RoomType;
 use App\Services\AuditLogService;
 use App\Services\ReservationService;
 use App\Services\RoomSearchService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -46,6 +46,7 @@ class ReservationController extends Controller
     public function show(Reservation $reservation): View
     {
         $reservation->load(['guest', 'room.roomType', 'payments.paymentMethod']);
+
         return view('admin.reservations.show', ['booking' => $reservation]);
     }
 
@@ -76,14 +77,14 @@ class ReservationController extends Controller
         return redirect()->route('admin.reservations.show', $reservation)->with('status', 'Reservation confirmed.');
     }
 
-        public function create(RoomSearchService $search): View
+    public function create(RoomSearchService $search): View
     {
         $categories = RoomType::withCount([
             'rooms as available_rooms_count' => fn ($q) => $q->where('status', 'available'),
         ])->orderBy('PricePerNight')->get()->map(fn (RoomType $type) => [
-            'slug'            => $search->resolveSlug($type->name),
-            'name'            => $type->name,
-            'rate'            => (float) $type->PricePerNight,
+            'slug' => $search->resolveSlug($type->name),
+            'name' => $type->name,
+            'rate' => (float) $type->PricePerNight,
             'available_units' => (int) $type->available_rooms_count,
         ]);
 
@@ -107,7 +108,7 @@ class ReservationController extends Controller
             ->with('status', "Walk-in reservation {$booking->reservation_code} created. Verify payment before confirming or checking in.");
     }
 
-        public function checkIn(Reservation $reservation): RedirectResponse
+    public function checkIn(Reservation $reservation): RedirectResponse
     {
         DB::transaction(function () use ($reservation) {
             $booking = Reservation::with('room')->lockForUpdate()->findOrFail($reservation->id);
@@ -156,5 +157,4 @@ class ReservationController extends Controller
 
         return redirect()->route('admin.reservations.show', $reservation)->with('status', 'Guest checked out and room released to available.');
     }
-    
 }

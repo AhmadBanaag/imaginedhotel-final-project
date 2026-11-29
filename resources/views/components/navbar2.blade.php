@@ -1,9 +1,9 @@
 <!-- Main Navigation Header -->
-    <header class="absolute top-0 left-0 w-full z-50 bg-linear-to-b bg-[url('../assets/images/hero/kabacan-header.jpg')] bg-cover bg-center"
-    x-data="{
-    showSignInModal: {{ $errors->any() && old('auth_form') !== 'register' ? 'true' : 'false' }},
-    showRegisterModal: {{ $errors->any() && old('auth_form') === 'register' ? 'true' : 'false' }}
-}">
+<header class="absolute top-0 left-0 w-full z-50 bg-linear-to-b bg-[url('../assets/images/hero/kabacan-header.jpg')] bg-cover bg-center"
+        x-data="{
+            showSignInModal: {{ $errors->any() && old('auth_form') !== 'register' ? 'true' : 'false' }},
+            showRegisterModal: {{ $errors->any() && old('auth_form') === 'register' ? 'true' : 'false' }}
+        }">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-2">
             <div class="flex justify-between h-20 items-center">
                 <!-- Hotel Brand Logo -->
@@ -87,7 +87,7 @@
 
     <!-- Sign In Modal -->
     <div x-show="showSignInModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4">
-        <div @click.outside = "showSignInModal = false" class="bg-white rounded-3xl shadow-xl max-w-md w-full p-6 sm:p-8 space-y-5">
+        <div @click.outside="showSignInModal = false" class="bg-white rounded-3xl shadow-xl max-w-md w-full p-6 sm:p-8 space-y-5">
             <div class="max-w-md w-full mx-auto space-y-1 mt-4">
                 <div class="flex justify-between mb-4">
                     <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Log in to your Account</h2>
