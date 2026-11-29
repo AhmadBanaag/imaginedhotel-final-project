@@ -197,14 +197,8 @@
                                class="w-full text-sm rounded-xl border-slate-200 focus:ring-[#EDC92C] focus:border-[#EDC92C]">
                     </div>
                     <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Role</label>
-                        <select name="role_id" class="w-full text-sm rounded-xl border-slate-200 focus:ring-[#EDC92C] focus:border-[#EDC92C]">
-                            @foreach ($roles as $role)
-                                <option value="{{ $role->role_id }}" @selected(old('role_id') === null ? $role->role_name === 'account_user' : (string) old('role_id') === (string) $role->role_id)>
-                                    {{ ucwords(str_replace('_', ' ', $role->role_name)) }}
-                                </option>
-                            @endforeach
-                        </select>
+                        <p class="block font-semibold text-slate-700 mb-1">Role</p>
+                        <p class="text-sm text-slate-700">Account User</p>
                     </div>
                 </div>
                 <div class="grid grid-cols-2 gap-3">
