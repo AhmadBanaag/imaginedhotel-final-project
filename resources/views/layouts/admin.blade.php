@@ -93,7 +93,7 @@
 
             <!-- Sidebar Bottom Info -->
             <div class="p-4 border-t border-slate-800 text-xs text-slate-400">
-                <a href="{{ route('landing') }}" class="flex items-center gap-2 p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">
+                <a href="{{ route('landing') }}" class="flex items-center gap-2 p-2 rounded-lg bg-white text-black">
                     <i class="ri-external-link-line text-amber-400"></i> View Public Hotel Site
                 </a>
             </div>

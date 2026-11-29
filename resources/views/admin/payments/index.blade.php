@@ -95,7 +95,7 @@
                             </td>
                             <td class="py-3.5 px-5">
                                 <span class="inline-flex items-center gap-1 font-semibold text-slate-800 uppercase">
-                                    <i class="{{ strtolower($methodName) === 'ewallet' ? 'ri-qr-code-line' : 'ri-wallet-3-line' }} text-[#06923E]"></i>
+                                    <i class="{{ str_replace(['-', ' '], '', strtolower($methodName)) === 'ewallet' ? 'ri-qr-code-line' : 'ri-wallet-3-line' }} text-[#06923E]"></i>
                                     <span>{{ $methodName }}</span>
                                 </span>
                             </td>

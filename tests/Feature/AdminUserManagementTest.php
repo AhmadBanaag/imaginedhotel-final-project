@@ -23,6 +23,10 @@ function seedRoles(): array
 test('admin users directory lists users and filters by role and search query', function () {
     $roles = seedRoles();
 
+    $admin = User::factory()->create([
+        'role_id' => $roles['admin'],
+        'is_active' => true,
+    ]);
     User::factory()->create([
         'name' => 'Ahmad Banaag',
         'email' => 'ahmad@imaginedhotel.com',
@@ -38,17 +42,17 @@ test('admin users directory lists users and filters by role and search query', f
         'is_active' => true,
     ]);
 
-    $this->get(route('admin.users.index'))
+    $this->actingAs($admin)->get(route('admin.users.index'))
         ->assertOk()
         ->assertSee('Ahmad Banaag')
         ->assertSee('Maria Santos');
 
-    $this->get(route('admin.users.index', ['role_id' => $roles['admin']]))
+    $this->actingAs($admin)->get(route('admin.users.index', ['role_id' => $roles['admin']]))
         ->assertOk()
         ->assertSee('Ahmad Banaag')
         ->assertDontSee('Maria Santos');
 
-    $this->get(route('admin.users.index', ['q' => 'maria@example']))
+    $this->actingAs($admin)->get(route('admin.users.index', ['q' => 'maria@example']))
         ->assertOk()
         ->assertSee('Maria Santos')
         ->assertDontSee('Ahmad Banaag');
@@ -56,8 +60,9 @@ test('admin users directory lists users and filters by role and search query', f
 
 test('admin can create a new user account with hashed password and role', function () {
     $roles = seedRoles();
+    $admin = User::factory()->create(['role_id' => $roles['admin'], 'is_active' => true]);
 
-    $response = $this->post(route('admin.users.store'), [
+    $response = $this->actingAs($admin)->post(route('admin.users.store'), [
         'name' => 'Alex Cruz',
         'email' => 'alex@imaginedhotel.com',
         'phone' => '0917-000-0000',
@@ -83,18 +88,19 @@ test('admin can create a new user account with hashed password and role', functi
 
 test('admin can update user role and toggle active status', function () {
     $roles = seedRoles();
+    $admin = User::factory()->create(['role_id' => $roles['admin'], 'is_active' => true]);
     $user = User::factory()->create([
         'role_id' => $roles['guest'],
         'is_active' => true,
     ]);
 
-    $this->patch(route('admin.users.update-role', $user), [
+    $this->actingAs($admin)->patch(route('admin.users.update-role', $user), [
         'role_id' => $roles['admin'],
     ])->assertRedirect();
 
     expect($user->fresh()->role_id)->toBe($roles['admin']);
 
-    $this->patch(route('admin.users.toggle-status', $user->id))
+    $this->actingAs($admin)->patch(route('admin.users.toggle-status', $user->id))
         ->assertRedirect();
 
     expect($user->fresh()->is_active)->toBeFalse();

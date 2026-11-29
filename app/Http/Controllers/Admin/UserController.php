@@ -20,7 +20,8 @@ class UserController extends Controller
             ->with('role')
             ->filter($roleFilter, $search)
             ->latest('id')
-            ->get();
+            ->paginate(20)
+            ->withQueryString();
 
         $roles = UserRole::query()->orderBy('role_id')->get();
 
@@ -30,24 +31,24 @@ class UserController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'name'     => ['required', 'string', 'max:255'],
-            'email'    => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:users,email'],
-            'phone'    => ['nullable', 'string', 'max:30'],
-            'role_id'  => ['nullable', 'exists:user_roles,role_id'],
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:users,email'],
+            'phone' => ['nullable', 'string', 'max:30'],
+            'role_id' => ['nullable', 'exists:user_roles,role_id'],
             'password' => ['required', 'confirmed', 'min:8'],
         ]);
 
         $parts = preg_split('/\s+/', trim($validated['name']), 2);
 
         $user = User::create([
-            'name'       => $validated['name'],
+            'name' => $validated['name'],
             'first_name' => $parts[0] ?? $validated['name'],
-            'last_name'  => $parts[1] ?? null,
-            'email'      => $validated['email'],
-            'phone'      => $validated['phone'] ?? null,
-            'role_id'    => $validated['role_id'] ?? null,
-            'password'   => $validated['password'],
-            'is_active'  => true,
+            'last_name' => $parts[1] ?? null,
+            'email' => $validated['email'],
+            'phone' => $validated['phone'] ?? null,
+            'role_id' => $validated['role_id'] ?? null,
+            'password' => $validated['password'],
+            'is_active' => true,
         ]);
 
         AuditLogService::record(
@@ -72,7 +73,7 @@ class UserController extends Controller
 
         AuditLogService::record(
             actionType: 'USER_ROLE_UPDATED',
-            details: "Updated role for {$user->name} to " . ($user->role?->role_name ?? $validated['role_id']),
+            details: "Updated role for {$user->name} to ".($user->role?->role_name ?? $validated['role_id']),
             auditable: $user,
             oldValues: ['role_id' => $oldRoleId],
             newValues: ['role_id' => (int) $validated['role_id']]

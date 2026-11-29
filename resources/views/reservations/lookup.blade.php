@@ -2,7 +2,7 @@
 
 @section('lookup')
 @include('components.navbar2')
-<main class="mx-auto max-w-4xl px-4 pb-20 pt-24 sm:px-6 lg:px-8">
+<main class="mx-auto max-w-4xl px-4 pb-10 pt-35 sm:px-6 lg:px-8">
     <header class="mb-8 text-center">
         <h1 class="text-3xl font-semibold text-slate-900">Find your reservation</h1>
         <p class="mt-2 text-sm text-slate-600">Enter the reservation code and email address used during booking.</p>

@@ -92,11 +92,11 @@ class MonthlyReportService
             ->get();
 
         $otcRevenue = (float) $monthPayments
-            ->filter(fn ($p) => strtolower($p->paymentMethod?->name ?? '') === 'otc')
+            ->filter(fn ($p) => strtolower(trim($p->paymentMethod?->name ?? '')) === 'otc')
             ->sum('amount');
 
         $ewalletRevenue = (float) $monthPayments
-            ->filter(fn ($p) => strtolower($p->paymentMethod?->name ?? '') === 'ewallet')
+            ->filter(fn ($p) => str_replace(['-', ' '], '', strtolower(trim($p->paymentMethod?->name ?? ''))) === 'ewallet')
             ->sum('amount');
 
         $channelTotal = $otcRevenue + $ewalletRevenue;
@@ -115,33 +115,33 @@ class MonthlyReportService
                 $revenue = (float) $group->sum('total_amount');
 
                 return [
-                    'name'      => $type->name,
-                    'units'     => $type->rooms_count,
-                    'rate'      => (float) $type->PricePerNight,
-                    'stays'     => $stays,
-                    'revenue'   => $revenue,
+                    'name' => $type->name,
+                    'units' => $type->rooms_count,
+                    'rate' => (float) $type->PricePerNight,
+                    'stays' => $stays,
+                    'revenue' => $revenue,
                     'share_pct' => $totalStays > 0 ? round(($stays / $totalStays) * 100, 1) : 0.0,
-                    'is_vip'    => str_contains(strtolower($type->name), 'deluxe')
+                    'is_vip' => str_contains(strtolower($type->name), 'deluxe')
                         || str_contains(strtolower($type->name), 'suite')
                         || str_contains(strtolower($type->name), 'superior'),
                 ];
             });
 
         return [
-            'month'         => $month,
-            'label'         => $monthStart->format('F Y'),
-            'trend'         => $this->formatTrend($totalStays, $prevMonthBookingCount),
-            'total_stays'   => $totalStays,
+            'month' => $month,
+            'label' => $monthStart->format('F Y'),
+            'trend' => $this->formatTrend($totalStays, $prevMonthBookingCount),
+            'total_stays' => $totalStays,
             'gross_revenue' => $grossRevenue,
-            'total_units'   => $totalUnits,
+            'total_units' => $totalUnits,
             'occupancy_pct' => $occupancyPct,
             'cancellations' => $cancellationsCount,
             'retained_fees' => $retainedFees,
-            'otc_revenue'   => $otcRevenue,
+            'otc_revenue' => $otcRevenue,
             'ewallet_revenue' => $ewalletRevenue,
-            'otc_pct'       => $otcPct,
-            'ewallet_pct'   => $ewalletPct,
-            'categories'    => $categories,
+            'otc_pct' => $otcPct,
+            'ewallet_pct' => $ewalletPct,
+            'categories' => $categories,
         ];
     }
 
@@ -166,6 +166,6 @@ class MonthlyReportService
         $delta = (($current - $previous) / $previous) * 100;
         $prefix = $delta >= 0 ? '+' : '';
 
-        return $prefix . number_format($delta, 1) . '% vs previous month';
+        return $prefix.number_format($delta, 1).'% vs previous month';
     }
 }

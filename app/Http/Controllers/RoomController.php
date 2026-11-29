@@ -11,17 +11,17 @@ class RoomController extends Controller
     public function index(Request $request, RoomSearchService $searchService)
     {
         $validator = Validator::make($request->query(), [
-            'check_in'  => ['nullable', 'date_format:Y-m-d', 'after_or_equal:today'],
+            'check_in' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:today'],
             'check_out' => ['nullable', 'date_format:Y-m-d', 'after:check_in'],
-            'type'      => ['nullable', 'in:single,double,family,deluxe'],
-            'budget'    => ['nullable', 'numeric', 'min:0'],
+            'type' => ['nullable', 'in:single,double,family,deluxe'],
+            'budget' => ['nullable', 'numeric', 'min:0'],
         ]);
 
         $filters = [
-            'check_in'  => $request->query('check_in', date('Y-m-d')),
+            'check_in' => $request->query('check_in', date('Y-m-d')),
             'check_out' => $request->query('check_out', date('Y-m-d', strtotime('+1 day'))),
-            'type'      => $request->query('type', ''),
-            'budget'    => $request->query('budget', ''),
+            'type' => $request->query('type', ''),
+            'budget' => $request->query('budget', ''),
         ];
 
         $searchError = null;

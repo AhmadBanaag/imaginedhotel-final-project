@@ -3,28 +3,20 @@
 @section('page-subtitle', 'Walk-in Booking')
 
 @section('content')
+@php
+    $defaultSlug = old('room_type', $categories->firstWhere('available_units', '>', 0)['slug'] ?? ($categories->first()['slug'] ?? 'single'));
+@endphp
+
 <div class="max-w-5xl mx-auto space-y-6" x-data="{
-    firstName: '',
-    lastName: '',
-    phone: '',
-    email: '',
-    selectedRoomId: '101',
-    checkIn: '{{ date('Y-m-d') }}',
-    checkOut: '{{ date('Y-m-d', strtotime('+1 day')) }}',
-    paymentType: 'otc_50',
-    remarks: '',
-    submitted: false,
-    generatedCode: '',
-    rooms: [
-        { id: '101', label: 'Room 101', category: 'Single-bed Room', rate: 999 },
-        { id: '103', label: 'Room 103', category: 'Single-bed Room', rate: 999 },
-        { id: '202', label: 'Room 202', category: 'Double-bed Room', rate: 1999 },
-        { id: '203', label: 'Room 203', category: 'Double-bed Room', rate: 1999 },
-        { id: '302', label: 'Room 302', category: 'Family Room', rate: 2999 },
-        { id: '401', label: 'Room 401', category: 'Deluxe Room (VIP)', rate: 4999 }
-    ],
-    get selectedRoom() {
-        return this.rooms.find(r => r.id === this.selectedRoomId) || this.rooms[0];
+    categories: @js($categories->values()),
+    selectedSlug: @js($defaultSlug),
+    checkIn: @js(old('check_in', date('Y-m-d'))),
+    checkOut: @js(old('check_out', date('Y-m-d', strtotime('+1 day')))),
+    paymentMethod: @js(old('payment_method', 'otc')),
+    get selectedCategory() {
+        return this.categories.find(c => c.slug === this.selectedSlug)
+            || this.categories[0]
+            || { slug: 'single', name: 'Room Category', rate: 0, available_units: 0 };
     },
     get nights() {
         const start = new Date(this.checkIn);
@@ -34,20 +26,18 @@
         return diff > 0 ? diff : 1;
     },
     get totalCost() {
-        return this.selectedRoom.rate * this.nights;
+        return Number(this.selectedCategory.rate) * this.nights;
     },
     get amountPaidNow() {
-        return this.paymentType === 'full_paid' ? this.totalCost : Math.round(this.totalCost * 0.5);
+        return this.paymentMethod === 'ewallet'
+            ? this.totalCost
+            : Math.round(this.totalCost * 0.5);
     },
     get balanceDue() {
         return this.totalCost - this.amountPaidNow;
     },
     formatPeso(val) {
-        return '₱' + Number(val).toLocaleString('en-PH');
-    },
-    submitWalkIn() {
-        this.generatedCode = 'IH-2026-' + Math.floor(1000 + Math.random() * 9000);
-        this.submitted = true;
+        return '₱' + Number(val).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 }">
     <div class="flex items-center justify-between">
@@ -55,91 +45,128 @@
             &larr; Back to Reservations Desk
         </a>
         <span class="px-3 py-1 rounded-full text-xs font-semibold bg-[#EDC92C]/20 text-slate-800">
-            Direct Reception Check-In Flow
+            Direct Reception Booking Flow
         </span>
     </div>
 
-    <!-- Confirmation Banner -->
-    <div x-show="submitted" x-cloak class="bg-emerald-50 border border-emerald-200 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div class="flex items-start gap-3">
-            <div class="w-10 h-10 rounded-xl bg-[#06923E] text-white flex items-center justify-center text-xl shrink-0">
-                <i class="ri-checkbox-circle-line"></i>
-            </div>
-            <div>
-                <h3 class="text-sm font-bold text-emerald-950">Walk-in Reservation Registered (<span class="font-mono" x-text="generatedCode"></span>)</h3>
-                <p class="text-xs text-emerald-800 mt-0.5">
-                    <span x-text="firstName + ' ' + lastName"></span> assigned to <strong x-text="selectedRoom.label + ' (' + selectedRoom.category + ')'"></strong>
-                    for <strong x-text="nights + (nights === 1 ? ' night' : ' nights')"></strong>.
-                    Collected <strong x-text="formatPeso(amountPaidNow)"></strong>.
-                </p>
-            </div>
+    @if ($errors->any())
+        <div role="alert" class="bg-rose-50 border border-rose-200 text-rose-900 rounded-2xl p-4 text-xs space-y-1">
+            <p class="font-bold">Please fix the following before submitting:</p>
+            <ul class="list-disc list-inside space-y-0.5">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
-            <a href="{{ route('admin.reservations.index') }}" class="px-3.5 py-2 rounded-xl bg-white border border-emerald-200 text-emerald-900 text-xs font-semibold hover:bg-emerald-100">
-                View Desk Ledger
-            </a>
-            <button type="button" @click="submitted = false; firstName = ''; lastName = ''; phone = ''; email = ''; remarks = '';" class="px-3.5 py-2 rounded-xl bg-[#06923E] text-white text-xs font-semibold hover:bg-[#057a34]">
-                New Walk-in
-            </button>
-        </div>
-    </div>
+    @endif
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <!-- Form Column -->
-        <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-2xs p-8 sm:p-8 space-y-6">
+        <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-2xs p-6 sm:p-8 space-y-6">
             <h2 class="text-lg font-bold text-slate-900 pb-3 border-b border-slate-100">Walk-in Guest Registration Form</h2>
 
-            <form @submit.prevent="submitWalkIn" class="space-y-4" id="walkInForm">
-                <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs mb-3">
-                    <div class="flex items-center gap-2 mb-4 pb-3 border-b border-slate-100">
-                        <span class="w-6 h-6 rounded-full bg-[#EDC92C] text-white font-bold text-xs flex items-center justify-center">1</span>
-                        <h3 class="text-lg font-bold text-slate-900">Guest Information</h3>
-                        <span class="text-xs text-slate-400 ml-auto">*Fill up all (*) required details</span>
+            <form id="walkInForm" method="POST" action="{{ route('admin.reservations.store') }}" class="space-y-5">
+                @csrf
+
+                <!-- 1. Guest Information -->
+                <div class="rounded-2xl border border-slate-200 p-5 space-y-4">
+                    <div class="flex items-center gap-2 pb-3 border-b border-slate-100">
+                        <span class="w-6 h-6 rounded-full bg-[#EDC92C] text-slate-950 font-bold text-xs flex items-center justify-center">1</span>
+                        <h3 class="text-sm font-bold text-slate-900">Guest Information</h3>
+                        <span class="text-xs text-slate-400 ml-auto">*All fields required</span>
                     </div>
 
-                    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs mb-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">First Name</label>
-                            <input type="text" name="first_name" required value="{{ Auth::check() ? explode(' ', Auth::user()->name)[0] : 'Juan' }}" class="w-full text-sm rounded-xl border-slate-200 focus:ring-indigo-500 focus:border-indigo-500">
+                            <label for="first_name" class="block text-xs font-semibold text-slate-700 mb-1">First Name *</label>
+                            <input id="first_name" type="text" name="first_name" required value="{{ old('first_name') }}" placeholder="e.g. Juan"
+                                   class="w-full text-sm rounded-xl border-slate-200 focus:ring-[#EDC92C] focus:border-[#EDC92C]">
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Last Name</label>
-                            <input type="text" name="last_name" required value="{{ Auth::check() ? (explode(' ', Auth::user()->name)[1] ?? 'Dela Cruz') : 'Dela Cruz' }}" class="w-full text-sm rounded-xl border-slate-200 focus:ring-indigo-500 focus:border-indigo-500">
+                            <label for="last_name" class="block text-xs font-semibold text-slate-700 mb-1">Last Name *</label>
+                            <input id="last_name" type="text" name="last_name" required value="{{ old('last_name') }}" placeholder="e.g. Dela Cruz"
+                                   class="w-full text-sm rounded-xl border-slate-200 focus:ring-[#EDC92C] focus:border-[#EDC92C]">
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Email Address (For E-Receipt)</label>
-                            <input type="email" name="email" required value="{{ Auth::check() ? Auth::user()->email : 'guest@example.com' }}" class="w-full text-sm rounded-xl border-slate-200 focus:ring-indigo-500 focus:border-indigo-500">
+                            <label for="email" class="block text-xs font-semibold text-slate-700 mb-1">Email Address (For Receipt) *</label>
+                            <input id="email" type="email" name="email" required value="{{ old('email') }}" placeholder="guest@example.com"
+                                   class="w-full text-sm rounded-xl border-slate-200 focus:ring-[#EDC92C] focus:border-[#EDC92C]">
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Phone Number</label>
-                            <input type="tel" name="phone_number" required value="09171234567" placeholder="e.g. 09171234567" class="w-full text-sm rounded-xl border-slate-200 focus:ring-indigo-500 focus:border-indigo-500">
+                            <label for="phone_number" class="block text-xs font-semibold text-slate-700 mb-1">Phone Number *</label>
+                            <input id="phone_number" type="tel" name="phone_number" required value="{{ old('phone_number') }}" placeholder="e.g. 09171234567"
+                                   class="w-full text-sm rounded-xl border-slate-200 focus:ring-[#EDC92C] focus:border-[#EDC92C]">
                         </div>
                     </div>
                 </div>
 
-                <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs mb-3">
-                    <div class="flex items-center gap-2 mb-4 pb-3 border-b border-slate-100">
-                        <span class="w-6 h-6 rounded-full bg-[#EDC92C] text-white font-bold text-xs flex items-center justify-center">2</span>
-                        <h3 class="text-lg font-bold text-slate-900">Stay dates</h3>
+                <!-- 2. Room Category & Stay Dates -->
+                <div class="rounded-2xl border border-slate-200 p-5 space-y-4">
+                    <div class="flex items-center gap-2 pb-3 border-b border-slate-100">
+                        <span class="w-6 h-6 rounded-full bg-[#EDC92C] text-slate-950 font-bold text-xs flex items-center justify-center">2</span>
+                        <h3 class="text-sm font-bold text-slate-900">Room Category &amp; Stay Dates</h3>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Available Room Unit</label>
-                        <select x-model="selectedRoomId" class="w-full text-sm rounded-xl border-slate-200 focus:ring-[#EDC92C] focus:border-[#EDC92C]">
-                            <template x-for="room in rooms" :key="room.id">
-                                <option :value="room.id" x-text="room.label + ' (' + room.category.split(' ')[0] + ' - ' + formatPeso(room.rate) + ')'"></option>
-                            </template>
-                        </select>
+                            <label for="room_type" class="block text-xs font-semibold text-slate-700 mb-1">Room Category *</label>
+                            <select id="room_type" name="room_type" x-model="selectedSlug" required
+                                    class="w-full text-sm rounded-xl border-slate-200 focus:ring-[#EDC92C] focus:border-[#EDC92C]">
+                                @forelse ($categories as $cat)
+                                    <option value="{{ $cat['slug'] }}" @selected($defaultSlug === $cat['slug'])>
+                                        {{ $cat['name'] }} (₱{{ number_format($cat['rate'], 0) }} · {{ $cat['available_units'] }} avail.)
+                                    </option>
+                                @empty
+                                    <option value="single">Single-bed-room</option>
+                                @endforelse
+                            </select>
+                        </div>
+                        <div>
+                            <label for="check_in" class="block text-xs font-semibold text-slate-700 mb-1">Check-in Date *</label>
+                            <input id="check_in" type="date" name="check_in" x-model="checkIn" min="{{ date('Y-m-d') }}" required
+                                   class="w-full text-sm rounded-xl border-slate-200 focus:ring-[#EDC92C] focus:border-[#EDC92C]">
+                        </div>
+                        <div>
+                            <label for="check_out" class="block text-xs font-semibold text-slate-700 mb-1">Check-out Date *</label>
+                            <input id="check_out" type="date" name="check_out" x-model="checkOut" min="{{ date('Y-m-d', strtotime('+1 day')) }}" required
+                                   class="w-full text-sm rounded-xl border-slate-200 focus:ring-[#EDC92C] focus:border-[#EDC92C]">
+                        </div>
                     </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Check-in Date</label>
-                            <input type="date" name="check_in" x-model="checkIn" class="w-full text-sm rounded-xl border-slate-200 focus:ring-indigo-500 focus:border-indigo-500">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Check-out Date</label>
-                            <input type="date" name="check_out" x-model="checkOut" class="w-full text-sm rounded-xl border-slate-200 focus:ring-indigo-500 focus:border-indigo-500">
-                        </div>
+                </div>
+
+                <!-- 3. Payment Method -->
+                <div class="rounded-2xl border border-slate-200 p-5 space-y-4">
+                    <div class="flex items-center gap-2 pb-3 border-b border-slate-100">
+                        <span class="w-6 h-6 rounded-full bg-[#EDC92C] text-slate-950 font-bold text-xs flex items-center justify-center">3</span>
+                        <h3 class="text-sm font-bold text-slate-900">Payment Channel</h3>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                        <label class="flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition"
+                               :class="paymentMethod === 'otc' ? 'border-[#06923E] bg-emerald-50/60' : 'border-slate-200 hover:bg-slate-50'">
+                            <input type="radio" name="payment_method" value="otc" x-model="paymentMethod" class="mt-0.5 text-[#06923E] focus:ring-[#06923E]">
+                            <div>
+                                <span class="font-bold text-slate-900 block">Over-the-Counter (OTC)</span>
+                                <span class="text-slate-500">Collect 50% down payment now; remaining 50% due at check-in.</span>
+                            </div>
+                        </label>
+
+                        <label class="flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition"
+                               :class="paymentMethod === 'ewallet' ? 'border-[#06923E] bg-emerald-50/60' : 'border-slate-200 hover:bg-slate-50'">
+                            <input type="radio" name="payment_method" value="ewallet" x-model="paymentMethod" class="mt-0.5 text-[#06923E] focus:ring-[#06923E]">
+                            <div>
+                                <span class="font-bold text-slate-900 block">E-Wallet (GCash / Maya)</span>
+                                <span class="text-slate-500">100% full stay payment via transfer reference number.</span>
+                            </div>
+                        </label>
+                    </div>
+
+                    <div x-show="paymentMethod === 'ewallet'" x-cloak>
+                        <label for="ref_number" class="block text-xs font-semibold text-slate-700 mb-1">E-Wallet Reference Number *</label>
+                        <input id="ref_number" type="text" name="ref_number" value="{{ old('ref_number') }}"
+                               :required="paymentMethod === 'ewallet'" :disabled="paymentMethod !== 'ewallet'"
+                               placeholder="e.g. GCASH-84920144"
+                               class="w-full text-sm rounded-xl border-slate-200 focus:ring-[#EDC92C] focus:border-[#EDC92C]">
                     </div>
                 </div>
             </form>
@@ -152,16 +179,16 @@
 
                 <div class="space-y-2.5 text-xs">
                     <div class="flex justify-between">
-                        <span class="text-slate-500">Assigned Unit</span>
-                        <span class="font-bold text-slate-900" x-text="selectedRoom.label"></span>
+                        <span class="text-slate-500">Category</span>
+                        <span class="font-bold text-slate-900" x-text="selectedCategory.name"></span>
                     </div>
                     <div class="flex justify-between">
-                        <span class="text-slate-500">Category</span>
-                        <span class="font-semibold text-slate-800" x-text="selectedRoom.category"></span>
+                        <span class="text-slate-500">Available Units</span>
+                        <span class="font-semibold text-slate-800" x-text="selectedCategory.available_units + ' available'"></span>
                     </div>
                     <div class="flex justify-between">
                         <span class="text-slate-500">Nightly Rate</span>
-                        <span class="font-semibold text-slate-900" x-text="formatPeso(selectedRoom.rate)"></span>
+                        <span class="font-semibold text-slate-900" x-text="formatPeso(selectedCategory.rate)"></span>
                     </div>
                     <div class="flex justify-between">
                         <span class="text-slate-500">Duration</span>
@@ -173,7 +200,7 @@
                         <span class="text-[#06923E]" x-text="formatPeso(totalCost)"></span>
                     </div>
                     <div class="flex justify-between text-emerald-700 font-semibold pt-1">
-                        <span>Amount Paid Now</span>
+                        <span x-text="paymentMethod === 'ewallet' ? 'Due Now (100% E-Wallet)' : 'Deposit Due Now (50% OTC)'"></span>
                         <span x-text="formatPeso(amountPaidNow)"></span>
                     </div>
                     <div class="flex justify-between text-slate-500">
@@ -181,16 +208,16 @@
                         <span class="font-semibold" x-text="formatPeso(balanceDue)"></span>
                     </div>
                     <div class="pt-4 border-t border-slate-100 flex gap-3">
-                        <button type="submit" form="walkInForm" class="flex-1 py-3 rounded-xl bg-[#06923E] hover:bg-[#057a34] text-white font-bold text-xs transition inline-flex items-center justify-center gap-1.5">
-                            <i class="ri-key-2-line"></i> Register Walk-in Guest &amp; Issue Key
+                        <button type="submit" form="walkInForm" class="flex-1 py-3 rounded-xl bg-[#06923E] hover:bg-[#057a34] text-white font-bold text-xs transition inline-flex items-center justify-center gap-1.5 cursor-pointer">
+                            <i class="ri-key-2-line"></i> Record Walk-in Booking
                         </button>
-                        <a href="{{ route('admin.reservations.index') }}" class="py-3 px-5 rounded-xl border border-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-50 transition">
+                        <a href="{{ route('admin.reservations.index') }}" class="py-3 px-4 rounded-xl border border-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-50 transition">
                             Cancel
                         </a>
-                     </div>
+                    </div>
                 </div>
                 <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900">
-                    <strong>Policy Reminder:</strong> Cancellations incur a 20% fee on the paid deposit (80% refundable).
+                    <strong>Policy Reminder:</strong> Walk-in bookings create a pending payment record to verify in <em>Payments Verification</em> before confirming and checking the guest in.
                 </div>
             </div>
         </div>

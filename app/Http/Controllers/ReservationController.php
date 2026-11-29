@@ -4,13 +4,31 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreReservationRequest;
 use App\Models\Reservation;
+use App\Models\RoomType;
 use App\Services\ReservationService;
+use App\Services\RoomSearchService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class ReservationController extends Controller
 {
+    public function create(RoomSearchService $search): View
+    {
+        $rates = [
+            'single' => 999.0,
+            'double' => 1999.0,
+            'family' => 2999.0,
+            'deluxe' => 4999.0,
+        ];
+
+        RoomType::all()->each(function (RoomType $type) use (&$rates, $search) {
+            $rates[$search->resolveSlug($type->name)] = (float) $type->PricePerNight;
+        });
+
+        return view('reservations.create', compact('rates'));
+    }
+
     public function confirmation(Request $request): View
     {
         $bookingId = $request->session()->get('confirmed_booking_id');
