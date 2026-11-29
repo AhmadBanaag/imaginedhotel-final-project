@@ -65,7 +65,7 @@
 
             <button type="button" @click="showAddModal = true"
                     class="px-4 py-2 bg-[#06923E] hover:bg-[#057a34] text-white font-semibold text-xs rounded-xl shadow-2xs transition inline-flex items-center gap-1.5 cursor-pointer">
-                <i class="ri-user-add-line"></i> Add New Account
+                <i class="ri-user-add-line"></i> Add Staff Account
             </button>
         </div>
     </div>
@@ -197,8 +197,15 @@
                                class="w-full text-sm rounded-xl border-slate-200 focus:ring-[#EDC92C] focus:border-[#EDC92C]">
                     </div>
                     <div>
-                        <p class="block font-semibold text-slate-700 mb-1">Role</p>
-                        <p class="text-sm text-slate-700">Account User</p>
+                        <label class="block font-semibold text-slate-700 mb-1">Role</label>
+                        <select name="role_id" class="w-full text-sm rounded-xl border-slate-200 focus:ring-[#EDC92C] focus:border-[#EDC92C]">
+                            <option value="">Unassigned</option>
+                            @foreach ($roles as $role)
+                                <option value="{{ $role->role_id }}" @selected((string) old('role_id') === (string) $role->role_id)>
+                                    {{ ucwords(str_replace('_', ' ', $role->role_name)) }}
+                                </option>
+                            @endforeach
+                        </select>
                     </div>
                 </div>
                 <div class="grid grid-cols-2 gap-3">

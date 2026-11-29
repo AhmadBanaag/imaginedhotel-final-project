@@ -34,6 +34,7 @@ class UserController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:users,email'],
             'phone' => ['nullable', 'string', 'max:30'],
+            'role_id' => ['nullable', 'exists:user_roles,role_id'],
             'password' => ['required', 'confirmed', 'min:8'],
         ]);
 
@@ -45,7 +46,7 @@ class UserController extends Controller
             'last_name' => $parts[1] ?? null,
             'email' => $validated['email'],
             'phone' => $validated['phone'] ?? null,
-            'role_id' => UserRole::where('role_name', 'account_user')->firstOrFail()->role_id,
+            'role_id' => $validated['role_id'] ?? null,
             'password' => $validated['password'],
             'is_active' => true,
         ]);

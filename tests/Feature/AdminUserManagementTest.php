@@ -60,7 +60,6 @@ test('admin users directory lists users and filters by role and search query', f
 
 test('admin can create a new user account with hashed password and role', function () {
     $roles = seedRoles();
-    $accountRole = DB::table('user_roles')->insertGetId(['role_name' => 'account_user']);
     $admin = User::factory()->create(['role_id' => $roles['admin'], 'is_active' => true]);
 
     $response = $this->actingAs($admin)->post(route('admin.users.store'), [
@@ -76,7 +75,7 @@ test('admin can create a new user account with hashed password and role', functi
 
     $user = User::where('email', 'alex@imaginedhotel.com')->first();
     expect($user)->not->toBeNull()
-        ->and($user->role_id)->toBe($accountRole)
+        ->and($user->role_id)->toBe($roles['admin'])
         ->and($user->is_active)->toBeTrue()
         ->and(Hash::check('secret123', $user->password))->toBeTrue();
 
@@ -84,29 +83,6 @@ test('admin can create a new user account with hashed password and role', functi
         'action_type' => 'USER_CREATED',
         'auditable_type' => User::class,
         'auditable_id' => $user->id,
-    ]);
-});
-
-test('new accounts default to the account user role', function () {
-    $roles = seedRoles();
-    $accountRole = DB::table('user_roles')->insertGetId(['role_name' => 'account_user']);
-    $admin = User::factory()->create(['role_id' => $roles['admin'], 'is_active' => true]);
-
-    $this->actingAs($admin)->get(route('admin.users.index'))
-        ->assertOk()
-        ->assertSee('Add New Account')
-        ->assertSee('Account User');
-
-    $this->post(route('admin.users.store'), [
-        'name' => 'Test Customer',
-        'email' => 'customer@example.test',
-        'password' => 'example123',
-        'password_confirmation' => 'example123',
-    ])->assertRedirect()->assertSessionHasNoErrors();
-
-    $this->assertDatabaseHas('users', [
-        'email' => 'customer@example.test',
-        'role_id' => $accountRole,
     ]);
 });
 
