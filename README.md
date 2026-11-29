@@ -301,8 +301,6 @@ Implemented the public hotel UI foundation, room availability search, analytics 
 - **Role-Based Access & User Directory (`/admin/users`, `/dashboard`):** Admin Gates (`access-admin`, `verify-payments`), deactivated-user login blocking, role-based redirects, User CRUD/role assignment/pagination (`Admin\UserController`, `UserRole`), and registration phone/name capture.
 - **Domain OOP & Module Wiring:** Executed OOP hierarchy (`PaymentChannelInterface`, `AbstractPaymentChannel`, `OtcPaymentChannel`, `EwalletPaymentChannel`, `StayQuote`), live database wiring for `/admin/categories` and walk-in `/admin/reservations/create`, Check-In/Check-Out transitions, `DemoDataSeeder`, and automated Pest tests.
 
-### Individual Contribution Log (Ahmad Namion Banaag)
-
 | Period | Milestone / Summary of Contributions |
 | --- | --- |
 | **Nov 22 – Nov 27, 2026** | Initial hotel UI foundation, Tailwind v4 upgrade, public landing/catalog/admin Blade layouts (`hotel.blade.php`, `admin.blade.php`), navbars, registration modal, and cleanup of unused template assets. |
