@@ -34,6 +34,17 @@
                 @endif
             </div>
 
+            <!-- Phone Number -->
+            <div>
+                <label for="reg_phone" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">Phone Number</label>
+                <input id="reg_phone" type="tel" name="phone" value="{{ old('auth_form') === 'register' ? old('phone') : '' }}" required autocomplete="tel"
+                       placeholder="0917-000-0000"
+                       class="w-full text-sm px-4 py-2.5 rounded-xl border-slate-200 focus:border-[#06923E] focus:ring-[#06923E] text-slate-900">
+                @if (old('auth_form') === 'register')
+                    <x-input-error :messages="$errors->get('phone')" class="mt-1.5" />
+                @endif
+            </div>
+
             <!-- Password -->
             <div>
                 <label for="reg_password" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">Password</label>
