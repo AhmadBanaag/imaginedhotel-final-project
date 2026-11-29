@@ -8,12 +8,7 @@
     checkIn: '{{ request('check_in', date('Y-m-d')) }}',
     checkOut: '{{ request('check_out', date('Y-m-d', strtotime('+1 day'))) }}',
     paymentMethod: 'otc',
-    rates: {
-        'single': 999,
-        'double': 1999,
-        'family': 2999,
-        'deluxe': 4999
-    },
+    rates: @js($rates ?? ['single' => 999, 'double' => 1999, 'family' => 2999, 'deluxe' => 4999]),
     get price() {
         return this.rates[this.roomType] || 999;
     },

@@ -30,9 +30,8 @@ Route::get('/rooms', [PublicRoomController::class, 'index'])
 Route::post('/reservations', [ReservationController::class, 'store'])
     ->name('reservations.store');
 
-Route::get('/reservations/book', function () {
-    return view('reservations.create');
-})->name('reservations.create');
+Route::get('/reservations/book', [ReservationController::class, 'create'])
+    ->name('reservations.create');
 
 Route::get('/reservations/confirmed', [ReservationController::class, 'confirmation'])
     ->name('reservations.confirmation');

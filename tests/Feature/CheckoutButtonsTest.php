@@ -15,3 +15,13 @@ it('connects guest checkout to the form and returns a signed-in customer to thei
     $this->get($checkout)->assertOk()->assertSee('Confirm reservation')->assertDontSee('Pay as Guest')
         ->assertSee('form="reservation-form"', false);
 });
+
+it('uses live database room category rates on the customer checkout page', function () {
+    $this->seed(\Database\Seeders\ImaginedHotelInitialSeeder::class);
+
+    \App\Models\RoomType::where('name', 'Single-bed-room')->update(['PricePerNight' => 1450]);
+
+    $this->get(route('reservations.create', ['room_type' => 'single']))
+        ->assertOk()
+        ->assertSee('1450');
+});

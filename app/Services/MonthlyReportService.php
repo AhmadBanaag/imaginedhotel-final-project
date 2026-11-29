@@ -92,11 +92,11 @@ class MonthlyReportService
             ->get();
 
         $otcRevenue = (float) $monthPayments
-            ->filter(fn ($p) => strtolower($p->paymentMethod?->name ?? '') === 'otc')
+            ->filter(fn ($p) => strtolower(trim($p->paymentMethod?->name ?? '')) === 'otc')
             ->sum('amount');
 
         $ewalletRevenue = (float) $monthPayments
-            ->filter(fn ($p) => strtolower($p->paymentMethod?->name ?? '') === 'ewallet')
+            ->filter(fn ($p) => str_replace(['-', ' '], '', strtolower(trim($p->paymentMethod?->name ?? ''))) === 'ewallet')
             ->sum('amount');
 
         $channelTotal = $otcRevenue + $ewalletRevenue;

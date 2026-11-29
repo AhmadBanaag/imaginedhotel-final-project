@@ -260,3 +260,28 @@ it('paginates admin user directory beyond 20 accounts', function () {
         ->get(route('admin.users.index', ['page' => 2]))
         ->assertOk();
 });
+
+it('prevents deleting a room that has existing reservation records', function () {
+    $this->seed(ImaginedHotelInitialSeeder::class);
+    $admin = adminUser();
+
+    $this->actingAs($admin)->post(route('admin.reservations.store'), [
+        'first_name' => 'Booked',
+        'last_name' => 'Guest',
+        'email' => 'booked@example.com',
+        'phone_number' => '09171234567',
+        'room_type' => 'single',
+        'check_in' => today()->toDateString(),
+        'check_out' => today()->addDay()->toDateString(),
+        'payment_method' => 'otc',
+    ])->assertRedirect();
+
+    $booking = Reservation::with('room')->latest('id')->firstOrFail();
+
+    $this->actingAs($admin)
+        ->delete(route('admin.rooms.destroy', $booking->room->room_id))
+        ->assertRedirect(route('admin.rooms.index'))
+        ->assertSessionHas('error');
+
+    $this->assertDatabaseHas('rooms', ['room_id' => $booking->room->room_id]);
+});

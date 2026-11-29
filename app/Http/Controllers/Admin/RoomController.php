@@ -94,6 +94,11 @@ class RoomController extends Controller
     {
         $room = Room::findOrFail($id);
 
+        if ($room->reservations()->exists()) {
+            return redirect()->route('admin.rooms.index')
+                ->with('error', "Cannot delete {$room->room_number} because it has existing reservation records. Mark it as Unavailable instead.");
+        }
+
         AuditLogService::record('ROOM_DELETED', "Deleted {$room->room_number}", $room, $room->only(['room_number', 'room_type_id', 'status']));
 
         $room->delete();
