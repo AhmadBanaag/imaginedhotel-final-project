@@ -65,7 +65,7 @@
 
             <button type="button" @click="showAddModal = true"
                     class="px-4 py-2 bg-[#06923E] hover:bg-[#057a34] text-white font-semibold text-xs rounded-xl shadow-2xs transition inline-flex items-center gap-1.5 cursor-pointer">
-                <i class="ri-user-add-line"></i> Add Staff Account
+                <i class="ri-user-add-line"></i> Add New Account
             </button>
         </div>
     </div>
@@ -164,7 +164,7 @@
     <div x-show="showAddModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4">
         <div @click.outside="showAddModal = false" class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-                <h3 class="text-base font-bold text-slate-900">Add New Staff Account</h3>
+                <h3 class="text-base font-bold text-slate-900">Add New Account</h3>
                 <button type="button" @click="showAddModal = false" class="text-slate-400 hover:text-slate-700 cursor-pointer"><i class="ri-close-line text-xl"></i></button>
             </div>
 

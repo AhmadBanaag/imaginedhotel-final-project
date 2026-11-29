@@ -223,26 +223,6 @@ This project was built using the following open-source packages and services. We
 
 ---
 
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
-# oop-pos-1-2627-sims
-
-
-
 ## ImaginedHotel - Room & User Management Modules (Carl's Module)
 
 This module implements the **Room Inventory Management** (CRUD operations, category pricing, and availability states) and **User Account Management** (role assignment and activation/deactivation controls) based on the project's Entity-Relationship Diagram (ERD).
@@ -312,7 +292,21 @@ This module implements the **Room Inventory Management** (CRUD operations, categ
 ## Kzyube Module
 - Add
 ## Ahmad's Module
-- Add
+
+Implemented the public hotel UI foundation, room availability search, analytics reporting, audit logging, role-based security, OOP domain layer, and cross-branch integration:
+
+- **Room Search & Public UI (`/`, `/rooms`, `/signin`):** Real-time availability search by dates, room category, and budget (`RoomSearchService`, `RoomController`), plus shared customer/admin layouts and navigation components.
+- **Monthly Reports (`/admin/reports`):** Automated monthly KPIs, Option A date-clipped occupancy rate, category revenue breakdown, cancellations, and OTC vs. E-Wallet channel split (`MonthlyReportService`, `Admin\ReportController`).
+- **Audit Trails (`/admin/audit-trails`):** Polymorphic `audit_logs` tracking (`AuditLog`, `AuditLogService`, `Admin\AuditLogController`) with action/search filtering and live hooks across room, category, booking, payment, cancellation, and user actions.
+- **Role-Based Access & User Directory (`/admin/users`, `/dashboard`):** Admin Gates (`access-admin`, `verify-payments`), deactivated-user login blocking, role-based redirects, User CRUD/role assignment/pagination (`Admin\UserController`, `UserRole`), and registration phone/name capture.
+- **Domain OOP & Module Wiring:** Executed OOP hierarchy (`PaymentChannelInterface`, `AbstractPaymentChannel`, `OtcPaymentChannel`, `EwalletPaymentChannel`, `StayQuote`), live database wiring for `/admin/categories` and walk-in `/admin/reservations/create`, Check-In/Check-Out transitions, `DemoDataSeeder`, and automated Pest tests.
+
+| Period | Milestone / Summary of Contributions |
+| --- | --- |
+| **Nov 22 – Nov 27, 2026** | Initial hotel UI foundation, Tailwind v4 upgrade, public landing/catalog/admin Blade layouts (`hotel.blade.php`, `admin.blade.php`), navbars, registration modal, and cleanup of unused template assets. |
+| **Nov 27 – Nov 28, 2026** | Implemented Room Search backend (`RoomSearchService`), Monthly Reports (`MonthlyReportService`), and Audit Trails (`AuditLogService`); merged `carl` & `kzyube` branches and standardized `Deluxe-Room`. |
+| **Nov 29, 2026** | Restored User Management (`UserRole`, filtering, audit hooks), resolved payment verification merge conflicts, locked `/admin/*` behind RBAC Gates, wired Categories CRUD, Walk-in booking, Check-In/Check-Out, built `app/Domain/` OOP classes (`PaymentChannelInterface` hierarchy & `StayQuote`), and updated seeders (`DemoDataSeeder`, `ImaginedHotelInitialSeeder`). |
+| **Nov 30, 2026** | Added admin sidebar logout button, phone number & first/last name capture on registration, finalized unit/feature test coverage, and prepared ERD/UML/OOP documentation. |
 
 ## 🚀 How to Run and Test
 
@@ -354,11 +348,6 @@ In the development of this project, Artificial Intelligence (AI) tools were used
 ### Academic Integrity Statement
 
 > All AI-generated code and content was reviewed, understood, and customized by the respective team member before inclusion in the project. No AI-generated content was submitted without human review and modification. The core logic, database design (ERD), UML design, UI/UX design, system architecture decisions, and final implementation remain the intellectual work of the project team.
-
-**Team Acknowledgement:**
-- Ahmad Banaag — Reviewed and owned Report, Audit Logs, and Room Research Modules. 
-- Carl James Ayag — Reviewed and owned Room Management, User Management, and Customer Dashboard
-- Kzyube Napoles — Reviewed and owned Guest Reservation and Booking and Payment Management modules
 
 ---
 
