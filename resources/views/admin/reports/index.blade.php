@@ -32,7 +32,7 @@
         </form>
 
         <button type="button" onclick="window.print()"
-            class="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 transition cursor-pointer">
+            class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#EDC92C] px-4 py-2 text-xs font-semibold text-white hover:bg-[#06923E] transition cursor-pointer">
             <i class="ri-printer-line text-sm" aria-hidden="true"></i>
             Print Report
         </button>

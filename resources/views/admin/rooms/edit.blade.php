@@ -6,7 +6,7 @@
 @section('content')
 <div class="max-w-2xl mx-auto">
     <div class="mb-4">
-        <a href="{{ route('admin.rooms.index') }}" class="text-xs font-semibold text-indigo-600 hover:underline">
+        <a href="{{ route('admin.rooms.index') }}" class="text-xs font-semibold text-[#06923E] hover:underline">
             &larr; Back to Rooms Inventory
         </a>
     </div>
@@ -59,7 +59,7 @@
 
             <!-- Submit & Cancel Buttons -->
             <div class="pt-4 border-t border-slate-100 flex gap-3">
-                <button type="submit" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs transition cursor-pointer">
+                <button type="submit" class="flex-1 py-2.5 rounded-xl bg-[#EDC92C] hover:bg-[#06923E] text-white font-semibold text-xs transition cursor-pointer">
                     Update Room Unit
                 </button>
                 <a href="{{ route('admin.rooms.index') }}" class="py-2.5 px-4 rounded-xl border border-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-50 transition text-center">

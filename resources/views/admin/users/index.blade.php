@@ -41,7 +41,7 @@
             </a>
             @foreach ($roles as $role)
                 <a href="{{ route('admin.users.index', array_filter(['role_id' => $role->role_id, 'q' => $search])) }}"
-                   class="px-3 py-1.5 rounded-lg transition {{ (string) $roleFilter === (string) $role->role_id ? 'bg-slate-900 text-white font-bold' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' }}">
+                class="px-3 py-1.5 rounded-lg transition {{ (string) $roleFilter === (string) $role->role_id ? $roleBadge($role->role_name) . ' font-bold' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' }}">
                     {{ ucwords(str_replace('_', ' ', $role->role_name)) }}
                 </a>
             @endforeach
