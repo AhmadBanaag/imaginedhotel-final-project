@@ -221,9 +221,9 @@ This project was built using the following open-source packages and services. We
 ## ImaginedHotel - Modules and Contributions Log
 
 **Project Members:**
-| Name | Role / Module |
+| Name | Module |
 |------|--------------|
-| Ahmad Banaag | Audit Logs, Admin Reports & Analytics |
+| Ahmad Banaag | Audit Logs, Admin Reports & Analytics, Search Logic |
 | Carl James Ayag | Room Management, User Management, Customer Dashboard |
 | Kzyube Napoles | Payment Processing, Guest Reservation System, Booking Lookup, Confirmation |
 
