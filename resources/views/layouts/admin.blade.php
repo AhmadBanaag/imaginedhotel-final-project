@@ -33,14 +33,14 @@
         }
     </style>
 </head>
-<body class="bg-slate-100 text-slate-800 font-sans antialiased">
+<body class="bg-slate-100 text-slate-800 font-sans antialiased print:bg-white">
 
     <div class="min-h-screen flex" x-data="{ sidebarOpen: false }">
         <!-- Mobile Sidebar Backdrop -->
-        <div x-show="sidebarOpen" @click="sidebarOpen = false" class="fixed inset-0 z-40 bg-slate-900/50 md:hidden" style="display: none;"></div>
+        <div x-show="sidebarOpen" @click="sidebarOpen = false" class="fixed inset-0 z-40 bg-slate-900/50 md:hidden print:hidden" style="display: none;"></div>
 
         <!-- Sidebar Navigation -->
-        <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'" class="fixed md:sticky md:top-0 md:h-screen inset-y-0 left-0 z-50 w-64 shrink-0 bg-[#06923E]/90 text-white flex flex-col transition-transform duration-200 ease-in-out border-r border-slate-800">
+        <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'" class="fixed md:sticky md:top-0 md:h-screen inset-y-0 left-0 z-50 w-64 shrink-0 bg-[#06923E]/90 text-white flex flex-col transition-transform duration-200 ease-in-out border-r border-slate-800 print:hidden">
             <!-- Sidebar Header / Logo -->
             <div class="h-20 flex items-center justify-between px-2 border-b border-slate-800">
                 <a href="{{ route('admin.dashboard') }}" class="flex items-center">
@@ -108,7 +108,7 @@
         <!-- Main Wrapper -->
         <div class="grow flex flex-col min-w-0">
             <!-- Top App Bar -->
-            <header class="h-20 bg-[url('../assets/images/hero/kabacan-header.jpg')] bg-cover bg-center border-b border-slate-200 px-6 flex items-center justify-between sticky top-0 z-30">
+            <header class="h-20 bg-[url('../assets/images/hero/kabacan-header.jpg')] bg-cover bg-center border-b border-slate-200 px-6 flex items-center justify-between sticky top-0 z-30 print:hidden">
                 <div class="flex items-center gap-4">
                     <button @click="sidebarOpen = true" class="md:hidden text-white hover:text-[#EDC92C]">
                         <i class="ri-menu-2-line text-2xl"></i>
@@ -154,7 +154,7 @@
             </header>
 
             <!-- Content Area -->
-            <main class="grow p-6 lg:p-8">
+            <main class="grow p-6 lg:p-8 print:p-0">
                 @hasSection('dashboard')
                     @yield('dashboard')
                 @else
@@ -163,7 +163,7 @@
             </main>
 
             <!-- Admin Footer -->
-            <footer class="bg-white border-t border-slate-200 py-4 px-6 text-xs text-slate-500 flex flex-col sm:flex-row justify-between items-center gap-2">
+            <footer class="bg-white border-t border-slate-200 py-4 px-6 text-xs text-slate-500 flex flex-col sm:flex-row justify-between items-center gap-2 print:hidden">
                 <span>© 2026 ImaginedHotel. All rights reserved.</span>
             </footer>
         </div>
