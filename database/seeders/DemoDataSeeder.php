@@ -34,6 +34,20 @@ class DemoDataSeeder extends Seeder
             ]
         );
 
+        //another admin 
+        $admin2 = User::firstOrCreate(
+            ['email' => 'admin2@imaginedhotel.com'],
+            [
+                'name' => 'ImaginedHotel Admin',
+                'first_name' => 'ImaginedHotel',
+                'last_name' => 'Admin',
+                'phone' => '09170000002',
+                'role_id' => $adminRoleId,
+                'is_active' => true,
+                'email_verified_at' => now(),
+                'password' => Hash::make('password'),
+            ]
+        );
         $customer = User::firstOrCreate(
             ['email' => 'guest@imaginedhotel.com'],
             [

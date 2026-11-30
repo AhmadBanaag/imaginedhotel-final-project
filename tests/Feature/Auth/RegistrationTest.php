@@ -17,3 +17,22 @@ test('new users can register', function () {
     $this->assertAuthenticated();
     $response->assertRedirect(route('dashboard', absolute: false));
 });
+
+test('registration saves phone number and split first and last name', function () {
+    $response = $this->post('/register', [
+        'name' => 'Maria Santos',
+        'email' => 'maria@example.com',
+        'phone' => '09171234567',
+        'password' => 'password',
+        'password_confirmation' => 'password',
+    ]);
+
+    $this->assertAuthenticated();
+    $response->assertRedirect(route('dashboard', absolute: false));
+
+    $user = \App\Models\User::where('email', 'maria@example.com')->firstOrFail();
+    expect($user->phone)->toBe('09171234567')
+        ->and($user->first_name)->toBe('Maria')
+        ->and($user->last_name)->toBe('Santos')
+        ->and($user->is_active)->toBeTrue();
+});

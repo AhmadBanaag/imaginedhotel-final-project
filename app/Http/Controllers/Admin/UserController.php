@@ -61,26 +61,31 @@ class UserController extends Controller
         return back()->with('success', "Account created for {$user->name} ({$user->email}).");
     }
 
-    public function updateRole(Request $request, User $user): RedirectResponse
-    {
-        $validated = $request->validate([
-            'role_id' => ['required', 'exists:user_roles,role_id'],
-        ]);
+    // public function updateRole(Request $request, User $user): RedirectResponse
+    // {
+    //     $validated = $request->validate([
+    //         'role_id' => ['required', 'exists:user_roles,role_id'],
+    //     ]);
 
-        $oldRoleId = $user->role_id;
-        $user->update(['role_id' => $validated['role_id']]);
-        $user->load('role');
+    //     $oldRoleId = $user->role_id;
+    //     $newRoleId = $validated['role_id'];
+    //     if($oldRoleId == $newRoleid){
+    //         return back()->with('error', "{$user->name}'s role has not changed since");
+    //     }
+    //     if ()
+    //     $user->update(['role_id' => $newRoleId]);
+    //     $user->load('role');
 
-        AuditLogService::record(
-            actionType: 'USER_ROLE_UPDATED',
-            details: "Updated role for {$user->name} to ".($user->role?->role_name ?? $validated['role_id']),
-            auditable: $user,
-            oldValues: ['role_id' => $oldRoleId],
-            newValues: ['role_id' => (int) $validated['role_id']]
-        );
+    //     AuditLogService::record(
+    //         actionType: 'USER_ROLE_UPDATED',
+    //         details: "Updated role for {$user->name} to ".($user->role?->role_name ?? $validated['role_id']),
+    //         auditable: $user,
+    //         oldValues: ['role_id' => $oldRoleId],
+    //         newValues: ['role_id' => (int) $validated['role_id']]
+    //     );
 
-        return back()->with('success', "{$user->name}'s role has been updated.");
-    }
+    //     return back()->with('success', "{$user->name}'s role has been updated.");
+    // }
 
     public function toggleStatus($id): RedirectResponse
     {

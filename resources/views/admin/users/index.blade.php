@@ -65,7 +65,7 @@
 
             <button type="button" @click="showAddModal = true"
                     class="px-4 py-2 bg-[#06923E] hover:bg-[#057a34] text-white font-semibold text-xs rounded-xl shadow-2xs transition inline-flex items-center gap-1.5 cursor-pointer">
-                <i class="ri-user-add-line"></i> Add Staff Account
+                <i class="ri-user-add-line"></i> Add New Account
             </button>
         </div>
     </div>
