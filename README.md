@@ -128,7 +128,7 @@ php artisan db:seed --class=ImaginedHotelInitialSeeder
 ```
 
 This seeds:
-- **User Roles**: Admin, Guest, Account User
+- **User Roles**: Admin, Account User
 - **Room Types**: Single-bed (₱999), Double-bed (₱1,999), Family Room (₱2,999), Superior/Suite (₱4,999)
 - **Sample Rooms**: Room 101, 102, 201, 301
 - **Admin Account**: `admin@imaginedhotel.com` / `password`
@@ -249,9 +249,8 @@ This module implements the **Room Inventory Management** (CRUD operations, categ
 ### 2. User & Access Management (`/admin/users`)
 - **User Roles Synchronization**:
   - `Role 1` = `admin` (System Administrator)
-  - `Role 2` = `guest` (Unregistered walk-in guest booking without an account)
-  - `Role 3` = `account_user` (Registered customer with credentials)
-- **Automatic Role Assignment**: When a new user registers through `/register`, they are automatically assigned `role_id = 3` (`account_user`).
+  - `Role 2` = `account_user` (Registered customer with credentials)
+- **Automatic Role Assignment**: When a new user registers through `/register`, they are automatically assigned the `account_user` role.
 - **Account Activation / Deactivation**:
   - Admins can toggle any user account between **Active** and **Deactivated** directly from the backoffice table.
   - Deactivated accounts are restricted from logging into the portal.
@@ -277,7 +276,7 @@ This module implements the **Room Inventory Management** (CRUD operations, categ
 ### Controllers
 - `app/Http/Controllers/Admin/RoomController.php` (Full CRUD operations for rooms)
 - `app/Http/Controllers/Admin/UserController.php` (Directory listing & account activation toggle)
-- `app/Http/Controllers/Auth/RegisteredUserController.php` (Auto-assigns `role_id = 3` to new signups)
+- `app/Http/Controllers/Auth/RegisteredUserController.php` (Auto-assigns `account_user` role to new signups)
 
 ### Views & Routes
 - `resources/views/admin/rooms/index.blade.php` (Room inventory dashboard)

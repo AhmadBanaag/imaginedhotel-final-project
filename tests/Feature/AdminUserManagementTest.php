@@ -11,13 +11,13 @@ function seedRoles(): array
         'created_at' => now(),
         'updated_at' => now(),
     ]);
-    $guestRoleId = DB::table('user_roles')->insertGetId([
-        'role_name' => 'guest',
+    $accountUserRoleId = DB::table('user_roles')->insertGetId([
+        'role_name' => 'account_user',
         'created_at' => now(),
         'updated_at' => now(),
     ]);
 
-    return ['admin' => $adminRoleId, 'guest' => $guestRoleId];
+    return ['admin' => $adminRoleId, 'account_user' => $accountUserRoleId];
 }
 
 test('admin users directory lists users and filters by role and search query', function () {
@@ -38,7 +38,7 @@ test('admin users directory lists users and filters by role and search query', f
         'name' => 'Maria Santos',
         'email' => 'maria@example.com',
         'phone' => '0918-987-6543',
-        'role_id' => $roles['guest'],
+        'role_id' => $roles['account_user'],
         'is_active' => true,
     ]);
 
@@ -90,7 +90,7 @@ test('admin can update user role and toggle active status', function () {
     $roles = seedRoles();
     $admin = User::factory()->create(['role_id' => $roles['admin'], 'is_active' => true]);
     $user = User::factory()->create([
-        'role_id' => $roles['guest'],
+        'role_id' => $roles['account_user'],
         'is_active' => true,
     ]);
 

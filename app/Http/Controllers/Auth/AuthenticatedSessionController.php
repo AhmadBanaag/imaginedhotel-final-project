@@ -40,7 +40,7 @@ class AuthenticatedSessionController extends Controller
         // Accounts without an assigned role default to customer until assigned an admin role.
         $isCustomer = $user->role_id === null
             || DB::table('user_roles')->where('role_id', $user->role_id)
-                ->whereIn('role_name', ['guest', 'account_user'])->exists();
+                ->where('role_name', 'account_user')->exists();
 
         if ($isCustomer) {
             AdminNotification::record('customer_login', 'A customer signed in.');

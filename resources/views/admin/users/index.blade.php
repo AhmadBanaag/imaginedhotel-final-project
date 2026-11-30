@@ -8,7 +8,6 @@
     $roleBadge = fn (?string $roleName) => match (strtolower($roleName ?? '')) {
         'admin' => 'bg-purple-100 text-purple-800',
         'account_user' => 'bg-blue-100 text-blue-800',
-        'guest' => 'bg-emerald-50 text-emerald-700',
         default => 'bg-slate-100 text-slate-600',
     };
 @endphp
