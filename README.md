@@ -10,12 +10,7 @@
 **Academic Year:** 2026  
 **Institution:** University of Southern Mindanao, Kabacan, Cotabato  
 
-**Project Members:**
-| Name | Role / Module |
-|------|--------------|
-| Ahmad Banaag | Audit Logs, Admin Reports & Analytics |
-| Carl James Ayag | Room Management, User Management, Customer Dashboard |
-| Kzyube Napoles | Payment Processing, Guest Reservation System, Booking Lookup, Confirmation |
+
 
 **Repository:** https://github.com/AhmadBanaag/imaginedhotel-final-project  
 **Main Branch:** `develop`  
@@ -128,10 +123,10 @@ php artisan db:seed --class=ImaginedHotelInitialSeeder
 ```
 
 This seeds:
-- **User Roles**: Admin, Account User
+- **User Roles**: Admin, Guest, Account User
 - **Room Types**: Single-bed (₱999), Double-bed (₱1,999), Family Room (₱2,999), Superior/Suite (₱4,999)
 - **Sample Rooms**: Room 101, 102, 201, 301
-- **Admin Account**: `admin@imaginedhotel.com` / `password`
+- **Admin Account**: `admin@imaginedhotel.com` / `admin123`
 
 ---
 
@@ -223,7 +218,16 @@ This project was built using the following open-source packages and services. We
 
 ---
 
-## ImaginedHotel - Room & User Management Modules (Carl's Module)
+## ImaginedHotel - Modules and Contributions Log
+
+**Project Members:**
+| Name | Role / Module |
+|------|--------------|
+| Ahmad Banaag | Audit Logs, Admin Reports & Analytics |
+| Carl James Ayag | Room Management, User Management, Customer Dashboard |
+| Kzyube Napoles | Payment Processing, Guest Reservation System, Booking Lookup, Confirmation |
+
+# Carl's Module
 
 This module implements the **Room Inventory Management** (CRUD operations, category pricing, and availability states) and **User Account Management** (role assignment and activation/deactivation controls) based on the project's Entity-Relationship Diagram (ERD).
 
@@ -249,8 +253,9 @@ This module implements the **Room Inventory Management** (CRUD operations, categ
 ### 2. User & Access Management (`/admin/users`)
 - **User Roles Synchronization**:
   - `Role 1` = `admin` (System Administrator)
-  - `Role 2` = `account_user` (Registered customer with credentials)
-- **Automatic Role Assignment**: When a new user registers through `/register`, they are automatically assigned the `account_user` role.
+  - `Role 2` = `guest` (Unregistered walk-in guest booking without an account)
+  - `Role 3` = `account_user` (Registered customer with credentials)
+- **Automatic Role Assignment**: When a new user registers through `/register`, they are automatically assigned `role_id = 3` (`account_user`).
 - **Account Activation / Deactivation**:
   - Admins can toggle any user account between **Active** and **Deactivated** directly from the backoffice table.
   - Deactivated accounts are restricted from logging into the portal.
@@ -276,7 +281,7 @@ This module implements the **Room Inventory Management** (CRUD operations, categ
 ### Controllers
 - `app/Http/Controllers/Admin/RoomController.php` (Full CRUD operations for rooms)
 - `app/Http/Controllers/Admin/UserController.php` (Directory listing & account activation toggle)
-- `app/Http/Controllers/Auth/RegisteredUserController.php` (Auto-assigns `account_user` role to new signups)
+- `app/Http/Controllers/Auth/RegisteredUserController.php` (Auto-assigns `role_id = 3` to new signups)
 
 ### Views & Routes
 - `resources/views/admin/rooms/index.blade.php` (Room inventory dashboard)
@@ -290,7 +295,7 @@ This module implements the **Room Inventory Management** (CRUD operations, categ
 
 ## Kzyube Module
 
- **Reservations and checkout.** Added the guest, reservation, and payment records and their relationships. Connected checkout for guests and signed-in customers, validated contact details and stay dates, and added room assignment with an overlapping-booking check (`72bf2473`, `679df484`).
+- **Reservations and checkout.** Added the guest, reservation, and payment records and their relationships. Connected checkout for guests and signed-in customers, validated contact details and stay dates, and added room assignment with an overlapping-booking check (`72bf2473`, `679df484`).
 - **Booking lookup and front desk.** Added booking lookup by reservation code and email, connected the confirmation page and customer reservation history to saved bookings, and updated the admin Reservations Desk to use real records and support booking confirmation (`b2a8e031`, `3f8923be`, `e32454bc`).
 - **Payments and refunds.** Added the 50% over-the-counter deposit calculation and staff verification, customer receipts with PDF saving through the browser, and admin invoices from verified payments. Implemented reservation cancellation and recording of the 80% refund on verified payments (`679df484`, `4fee26fd`, `cd67653e`, `a3f16b20`).
 - **Admin dashboard.** Added notifications for customer sign-ins, new bookings, payments awaiting verification, and cancellations. Added daily website view tracking with date filters and replaced sample dashboard inventory counts and reservation rows with database data (`23821c29`, `96d5277b`, `b49ca606`, `2fb6bb18`, `1cc3c5b7`).
@@ -306,25 +311,12 @@ Implemented the public hotel UI foundation, room availability search, analytics 
 - **Role-Based Access & User Directory (`/admin/users`, `/dashboard`):** Admin Gates (`access-admin`, `verify-payments`), deactivated-user login blocking, role-based redirects, User CRUD/role assignment/pagination (`Admin\UserController`, `UserRole`), and registration phone/name capture.
 - **Domain OOP & Module Wiring:** Executed OOP hierarchy (`PaymentChannelInterface`, `AbstractPaymentChannel`, `OtcPaymentChannel`, `EwalletPaymentChannel`, `StayQuote`), live database wiring for `/admin/categories` and walk-in `/admin/reservations/create`, Check-In/Check-Out transitions, `DemoDataSeeder`, and automated Pest tests.
 
-| Period | Milestone / Summary of Contributions |
+| Period | Summary of Contributions |
 | --- | --- |
 | **Nov 22 – Nov 27, 2026** | Initial hotel UI foundation, Tailwind v4 upgrade, public landing/catalog/admin Blade layouts (`hotel.blade.php`, `admin.blade.php`), navbars, registration modal, and cleanup of unused template assets. |
 | **Nov 27 – Nov 28, 2026** | Implemented Room Search backend (`RoomSearchService`), Monthly Reports (`MonthlyReportService`), and Audit Trails (`AuditLogService`); merged `carl` & `kzyube` branches and standardized `Deluxe-Room`. |
 | **Nov 29, 2026** | Restored User Management (`UserRole`, filtering, audit hooks), resolved payment verification merge conflicts, locked `/admin/*` behind RBAC Gates, wired Categories CRUD, Walk-in booking, Check-In/Check-Out, built `app/Domain/` OOP classes (`PaymentChannelInterface` hierarchy & `StayQuote`), and updated seeders (`DemoDataSeeder`, `ImaginedHotelInitialSeeder`). |
 | **Nov 30, 2026** | Added admin sidebar logout button, phone number & first/last name capture on registration, finalized unit/feature test coverage, and prepared ERD/UML/OOP documentation. |
-
-## 🚀 How to Run and Test
-
-1. **Start Laragon**: Ensure Apache and MySQL are running.
-2. **Start the Laravel Server**:
-   ```bash
-   php artisan serve
-   ```
-3. **Open the URLs in Browser**:
-   - **Room Inventory**: [http://127.0.0.1:8000/admin/rooms](http://127.0.0.1:8000/admin/rooms)
-   - **User Directory**: [http://127.0.0.1:8000/admin/users](http://127.0.0.1:8000/admin/users)
-   - **Guest Booking**: [http://127.0.0.1:8000/reservations/book](http://127.0.0.1:8000/reservations/book)
-
 
 ## 🤖 AI Disclosure
 
