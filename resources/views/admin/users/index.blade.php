@@ -10,6 +10,7 @@
         'account_user' => 'bg-blue-100 text-blue-800',
         default => 'bg-slate-100 text-slate-600',
     };
+    $adminRoleId = $roles->firstWhere('role_name', 'admin')?->role_id;
 @endphp
 
 <div class="space-y-6" x-data="{
@@ -234,7 +235,10 @@
                 <h3 class="text-base font-bold text-slate-900">Edit Role</h3>
                 <button type="button" @click="editingUser = null" class="text-slate-400 hover:text-slate-700 cursor-pointer"><i class="ri-close-line text-xl"></i></button>
             </div>
-            <form :action="'{{ url('/admin/users') }}/' + editingUser?.id + '/role'" method="POST" class="space-y-4">
+            <form :action="'{{ url('/admin/users') }}/' + editingUser?.id + '/role'"
+      method="POST"
+      class="space-y-4"
+      @submit="if (editingUser?.id === {{ auth()->id() }} && String(editRoleId) !== '{{ $adminRoleId }}' && !confirm('Warning: Changing your own role away from Admin will immediately remove your access to the Admin Portal. Continue?')) $event.preventDefault()">
                 @csrf
                 @method('PATCH')
                 <div class="text-xs space-y-3">
