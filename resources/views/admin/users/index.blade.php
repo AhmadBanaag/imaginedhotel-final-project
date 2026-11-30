@@ -47,7 +47,7 @@
             @endforeach
         </div>
 
-        <div class="flex flex-wrap items-center gap-3">
+        <div class="flex flex-wrap items-center gap-2">
             <form action="{{ route('admin.users.index') }}" method="GET" class="flex items-center gap-2">
                 @if (filled($roleFilter))
                     <input type="hidden" name="role_id" value="{{ $roleFilter }}">
@@ -57,13 +57,13 @@
                     <input type="text" name="q" value="{{ $search }}" placeholder="Search name, email, phone..."
                            class="pl-8 pr-3 py-1.5 text-xs rounded-xl border-slate-200 focus:ring-[#EDC92C] focus:border-[#EDC92C]">
                 </div>
-                <button type="submit" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition cursor-pointer">
+                <button type="submit" class="px-4 py-2 rounded-xl bg-[#EDC92C] hover:bg-[#06923E] text-white text-xs font-semibold transition cursor-pointer">
                     Search
                 </button>
             </form>
 
             <button type="button" @click="showAddModal = true"
-                    class="px-4 py-2 bg-[#06923E] hover:bg-[#057a34] text-white font-semibold text-xs rounded-xl shadow-2xs transition inline-flex items-center gap-1.5 cursor-pointer">
+                    class="px-4 py-2 bg-[#EDC92C] hover:bg-[#06923E] text-white font-semibold text-xs rounded-xl shadow-2xs transition inline-flex items-center gap-1.5 cursor-pointer">
                 <i class="ri-user-add-line"></i> Add New Account
             </button>
         </div>

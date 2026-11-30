@@ -44,9 +44,6 @@
         <a href="{{ route('admin.reservations.index') }}" class="text-xs font-semibold text-[#06923E] hover:underline inline-flex items-center gap-1">
             &larr; Back to Reservations Desk
         </a>
-        <span class="px-3 py-1 rounded-full text-xs font-semibold bg-[#EDC92C]/20 text-slate-800">
-            Direct Reception Booking Flow
-        </span>
     </div>
 
     @if ($errors->any())
@@ -209,15 +206,12 @@
                     </div>
                     <div class="pt-4 border-t border-slate-100 flex gap-3">
                         <button type="submit" form="walkInForm" class="flex-1 py-3 rounded-xl bg-[#06923E] hover:bg-[#057a34] text-white font-bold text-xs transition inline-flex items-center justify-center gap-1.5 cursor-pointer">
-                            <i class="ri-key-2-line"></i> Record Walk-in Booking
+                            Book a Room
                         </button>
                         <a href="{{ route('admin.reservations.index') }}" class="py-3 px-4 rounded-xl border border-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-50 transition">
                             Cancel
                         </a>
                     </div>
-                </div>
-                <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900">
-                    <strong>Policy Reminder:</strong> Walk-in bookings create a pending payment record to verify in <em>Payments Verification</em> before confirming and checking the guest in.
                 </div>
             </div>
         </div>
