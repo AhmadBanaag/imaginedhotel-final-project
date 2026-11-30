@@ -1,7 +1,5 @@
 # ImaginedHotel
 
----
-
 > A database-driven system built with PHP, Laravel, MySQL, Tailwind CSS, and Alpine.js that manages reservations for a hotel.
 
 ---
