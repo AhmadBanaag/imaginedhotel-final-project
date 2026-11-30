@@ -179,7 +179,9 @@ The application will be available at: **http://127.0.0.1:8000**
 | Role | Email | Password |
 |------|-------|---------|
 | Admin | `admin@imaginedhotel.com` / `admin2@imaginedhotel.com` | `password` |
-| Account User (Demo) | `guest@imaginedhotel.com` (or register at `/register`) | `password` |
+| Account User (Demo) | `guest@imaginedhotel.com` | `password` |
+
+Also, you can add your own account!
 
 ---
 
