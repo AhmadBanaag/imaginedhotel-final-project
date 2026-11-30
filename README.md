@@ -95,24 +95,25 @@ php artisan key:generate
 php artisan migrate
 ```
 
-This will create all 10 tables:
+This will create all 11 application tables (alongside Laravel's `cache` and `jobs` tables):
 - `user_roles`, `users`, `room_types`, `rooms`
 - `guests`, `reservations`, `payment_methods`, `payments`
-- `daily_page_views`, `admin_notifications`
+- `daily_page_views`, `admin_notifications`, `audit_logs`
 
 ---
 
-### Step 8: Seed Initial Data
+### Step 8: Seed Initial & Demo Data
 
 ```bash
-php artisan db:seed --class=ImaginedHotelInitialSeeder
+php artisan db:seed
 ```
 
-This seeds:
-- **User Roles**: Admin, Guest, Account User
-- **Room Types**: Single-bed (₱999), Double-bed (₱1,999), Family Room (₱2,999), Superior/Suite (₱4,999)
-- **Sample Rooms**: Room 101, 102, 201, 301
-- **Admin Account**: `admin@imaginedhotel.com` / `admin123`
+This runs `ImaginedHotelInitialSeeder` and `DemoDataSeeder`, seeding:
+- **User Roles**: `admin`, `account_user`
+- **Room Types**: `Single-bed-room` (₱999), `Double-bed-room` (₱1,999), `Family-Room` (₱2,999), `Deluxe-Room` (₱4,999)
+- **Sample Rooms**: `Room 101`, `Room 102`, `Room 201`, `Room 301`, `Room 302`, `Room 401`
+- **Payment Methods**: `OTC` (50%), `E-Wallet` (100%)
+- **Demo Accounts**: `admin@imaginedhotel.com`, `admin2@imaginedhotel.com`, and `guest@imaginedhotel.com` (password: `password`)
 
 ---
 
@@ -130,10 +131,22 @@ npm run dev
 
 ---
 
-### Step 10: Start the Development Server
+### Step 10: Start the Development Server & Run Tests
 
 ```bash
 php artisan serve
+```
+
+Or run Laravel, queue worker, and Vite dev server together:
+
+```bash
+composer run dev
+```
+
+Run the automated Pest test suite:
+
+```bash
+php artisan test
 ```
 
 The application will be available at: **http://127.0.0.1:8000**
@@ -145,15 +158,19 @@ The application will be available at: **http://127.0.0.1:8000**
 | Page | URL | Access |
 |------|-----|--------|
 | Hotel Landing Page | `http://127.0.0.1:8000/` | Public |
-| Room Catalog | `http://127.0.0.1:8000/rooms` | Public |
+| Room Catalog & Search | `http://127.0.0.1:8000/rooms` | Public |
 | Guest Booking Form | `http://127.0.0.1:8000/reservations/book` | Public |
 | Booking Lookup | `http://127.0.0.1:8000/reservations/lookup` | Public |
 | Guest Registration | `http://127.0.0.1:8000/register` | Public |
 | Customer Dashboard | `http://127.0.0.1:8000/dashboard` | Auth (Account User) |
 | Admin Dashboard | `http://127.0.0.1:8000/admin/dashboard` | Auth (Admin) |
+| Reservations Desk | `http://127.0.0.1:8000/admin/reservations` | Auth (Admin) |
 | Room Inventory | `http://127.0.0.1:8000/admin/rooms` | Auth (Admin) |
+| Room Categories & Rates | `http://127.0.0.1:8000/admin/categories` | Auth (Admin) |
+| Payment Verification Queue | `http://127.0.0.1:8000/admin/payments` | Auth (Admin) |
+| Monthly Reports (Printable) | `http://127.0.0.1:8000/admin/reports` | Auth (Admin) |
+| Audit Trails Log | `http://127.0.0.1:8000/admin/audit-trails` | Auth (Admin) |
 | User Management | `http://127.0.0.1:8000/admin/users` | Auth (Admin) |
-| Payment Queue | `http://127.0.0.1:8000/admin/payments` | Auth (Admin) |
 
 ---
 
@@ -161,8 +178,8 @@ The application will be available at: **http://127.0.0.1:8000**
 
 | Role | Email | Password |
 |------|-------|---------|
-| Admin | `admin@imaginedhotel.com` | `admin123` |
-| Account User | Register at `/register` | Your chosen password |
+| Admin | `admin@imaginedhotel.com` / `admin2@imaginedhotel.com` | `password` |
+| Account User (Demo) | `guest@imaginedhotel.com` (or register at `/register`) | `password` |
 
 ---
 
@@ -174,17 +191,18 @@ This project was built using the following open-source packages and services. We
 
 | Package | Version | License | Purpose |
 |---------|---------|---------|---------|
-| **Laravel Framework** | ^11.0 | MIT | Core PHP web application framework |
-| **Laravel Breeze** | ^2.3 | MIT | Authentication scaffolding (login, register, password reset) |
+| **Laravel Framework** | ^13.17 | MIT | Core PHP web application framework |
+| **Laravel Breeze** | ^2.4 | MIT | Authentication scaffolding (login, register, password reset) |
+| **Pest PHP** | ^4.7 | MIT | Automated unit and feature test suite |
 | **Laravel Boost** | dev | MIT | Agent-assist setup guidelines during development |
 
 ### JavaScript / Frontend Packages
 
 | Package | Version | License | Purpose |
 |---------|---------|---------|---------|
-| **Tailwind CSS** | v4 | MIT | Utility-first CSS framework for all styling |
-| **Alpine.js** | ^3.x | MIT | Lightweight JavaScript for interactive UI components (dropdowns, filters) |
-| **Vite** | ^6.0 | MIT | Fast frontend build tool and hot module replacement |
+| **Tailwind CSS** | v4.3 | MIT | Utility-first CSS framework for all styling |
+| **Alpine.js** | ^3.4 | MIT | Lightweight JavaScript for interactive UI components (dropdowns, filters) |
+| **Vite** | ^8.0 | MIT | Fast frontend build tool and hot module replacement |
 
 ### Icon & Font Libraries (CDN)
 
@@ -213,7 +231,7 @@ This project was built using the following open-source packages and services. We
 | Carl James Ayag | Room Management, User Management, Customer Dashboard |
 | Kzyube Napoles | Payment Processing, Guest Reservation System, Booking Lookup, Confirmation |
 
-# Carl's Module
+## Carl's Module
 
 This module implements the **Room Inventory Management** (CRUD operations, category pricing, and availability states) and **User Account Management** (role assignment and activation/deactivation controls) based on the project's Entity-Relationship Diagram (ERD).
 
@@ -227,21 +245,20 @@ This module implements the **Room Inventory Management** (CRUD operations, categ
   - *Single-bed room* (₱999.00 / night, 1 Guest)
   - *Double-bed room* (₱1,999.00 / night, 2 Guests)
   - *Family Room* (₱2,999.00 / night, 4 Guests)
-  - *Superior / Suite* (₱4,999.00 / night, 6 Guests)
+  - *Deluxe-Room* (₱4,999.00 / night, 6 Guests)
 - **Room Status Management**: Track physical room readiness with availability states:
   - `available` (Open for guest reservations)
   - `booked` (Occupied by a guest)
   - `unavailable` (Under maintenance / cleaning hold by admin)
 - **Edit & Update Rooms**: Modify room number, category assignment, or availability status with duplicate validation protection.
 - **Delete Rooms**: Remove room units from inventory with a single click.
-- **Dynamic Category Filtering**: Live client-side Alpine.js filtering (`All`, `Single`, `Double`, `Family`, `Superior`).
+- **Dynamic Category Filtering**: Live client-side Alpine.js filtering (`All`, `Single`, `Double`, `Family`, `Deluxe`).
 
 ### 2. User & Access Management (`/admin/users`)
 - **User Roles Synchronization**:
-  - `Role 1` = `admin` (System Administrator)
-  - `Role 2` = `guest` (Unregistered walk-in guest booking without an account)
-  - `Role 3` = `account_user` (Registered customer with credentials)
-- **Automatic Role Assignment**: When a new user registers through `/register`, they are automatically assigned `role_id = 3` (`account_user`).
+  - `admin` — System Administrator
+  - `account_user` — Registered customer with credentials *(unregistered walk-in guests book without needing a `users` row)*
+- **Automatic Role Assignment**: When a new user registers through `/register`, they are automatically assigned the `account_user` role.
 - **Account Activation / Deactivation**:
   - Admins can toggle any user account between **Active** and **Deactivated** directly from the backoffice table.
   - Deactivated accounts are restricted from logging into the portal.
@@ -267,7 +284,7 @@ This module implements the **Room Inventory Management** (CRUD operations, categ
 ### Controllers
 - `app/Http/Controllers/Admin/RoomController.php` (Full CRUD operations for rooms)
 - `app/Http/Controllers/Admin/UserController.php` (Directory listing & account activation toggle)
-- `app/Http/Controllers/Auth/RegisteredUserController.php` (Auto-assigns `role_id = 3` to new signups)
+- `app/Http/Controllers/Auth/RegisteredUserController.php` (Auto-assigns `account_user` role to new signups)
 
 ### Views & Routes
 - `resources/views/admin/rooms/index.blade.php` (Room inventory dashboard)
@@ -302,7 +319,7 @@ Implemented the public hotel UI foundation, room availability search, analytics 
 | **Nov 22 – Nov 27, 2026** | Initial hotel UI foundation, Tailwind v4 upgrade, public landing/catalog/admin Blade layouts (`hotel.blade.php`, `admin.blade.php`), navbars, registration modal, and cleanup of unused template assets. |
 | **Nov 27 – Nov 28, 2026** | Implemented Room Search backend (`RoomSearchService`), Monthly Reports (`MonthlyReportService`), and Audit Trails (`AuditLogService`); merged `carl` & `kzyube` branches and standardized `Deluxe-Room`. |
 | **Nov 29, 2026** | Restored User Management (`UserRole`, filtering, audit hooks), resolved payment verification merge conflicts, locked `/admin/*` behind RBAC Gates, wired Categories CRUD, Walk-in booking, Check-In/Check-Out, built `app/Domain/` OOP classes (`PaymentChannelInterface` hierarchy & `StayQuote`), and updated seeders (`DemoDataSeeder`, `ImaginedHotelInitialSeeder`). |
-| **Nov 30, 2026** | Added admin sidebar logout button, phone number & first/last name capture on registration, finalized unit/feature test coverage, and prepared ERD/UML/OOP documentation. |
+| **Nov 30, 2026** | Added admin sidebar logout button, phone number & first/last name capture on registration, printable `/admin/reports` view, removed unused `guest` role, finalized unit/feature test coverage, and prepared ERD/UML/OOP/defense documentation. |
 
 ## 🤖 AI Disclosure
 
@@ -314,7 +331,7 @@ In the development of this project, Artificial Intelligence (AI) tools were used
 |------|---------|-------|
 | **Gemini** | Google | AI assistant |
 | **GitHub Copilot** | GitHub / Microsoft | Inline code suggestions in VS Code |
-| **GitHub** | GitHub |  |
+| **GitHub** | GitHub | Repository hosting, branches & pull requests |
 | **ChatGPT** | OpenAI | Research & Documentation |
 | **Antigravity** | Google | Development and Debugging assistant |
 
