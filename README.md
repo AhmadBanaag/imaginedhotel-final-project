@@ -2,19 +2,7 @@
 
 ---
 
-## 📌 Title Page
-
-**Project Title:** ImaginedHotel
-**Course:** CS061 - Object Oriented Programming 
-**Section:** 2 BSCS A  
-**Academic Year:** 2026  
-**Institution:** University of Southern Mindanao, Kabacan, Cotabato  
-
-
-
-**Repository:** https://github.com/AhmadBanaag/imaginedhotel-final-project  
-**Main Branch:** `develop`  
-**Tech Stack:** Laravel 11, PHP 8.3, MySQL, Tailwind CSS v4, Alpine.js, Vite
+> A database-driven system built with PHP, Laravel, MySQL, Tailwind CSS, and Alpine.js that manages reservations for a hotel.
 
 ---
 
