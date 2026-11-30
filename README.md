@@ -131,7 +131,7 @@ This seeds:
 - **User Roles**: Admin, Guest, Account User
 - **Room Types**: Single-bed (₱999), Double-bed (₱1,999), Family Room (₱2,999), Superior/Suite (₱4,999)
 - **Sample Rooms**: Room 101, 102, 201, 301
-- **Admin Account**: `admin@imaginedhotel.com` / `admin123`
+- **Admin Account**: `admin@imaginedhotel.com` / `password`
 
 ---
 
@@ -290,7 +290,13 @@ This module implements the **Room Inventory Management** (CRUD operations, categ
 ---
 
 ## Kzyube Module
-- Add
+
+ **Reservations and checkout.** Added the guest, reservation, and payment records and their relationships. Connected checkout for guests and signed-in customers, validated contact details and stay dates, and added room assignment with an overlapping-booking check (`72bf2473`, `679df484`).
+- **Booking lookup and front desk.** Added booking lookup by reservation code and email, connected the confirmation page and customer reservation history to saved bookings, and updated the admin Reservations Desk to use real records and support booking confirmation (`b2a8e031`, `3f8923be`, `e32454bc`).
+- **Payments and refunds.** Added the 50% over-the-counter deposit calculation and staff verification, customer receipts with PDF saving through the browser, and admin invoices from verified payments. Implemented reservation cancellation and recording of the 80% refund on verified payments (`679df484`, `4fee26fd`, `cd67653e`, `a3f16b20`).
+- **Admin dashboard.** Added notifications for customer sign-ins, new bookings, payments awaiting verification, and cancellations. Added daily website view tracking with date filters and replaced sample dashboard inventory counts and reservation rows with database data (`23821c29`, `96d5277b`, `b49ca606`, `2fb6bb18`, `1cc3c5b7`).
+- **QA and UML.** Prepared the manual test plan and recorded results for reservation and payment workflows. Created the initial editable UML class diagram for the team's review (`e6e2cb25`, `f88a3b41`).
+
 ## Ahmad's Module
 
 Implemented the public hotel UI foundation, room availability search, analytics reporting, audit logging, role-based security, OOP domain layer, and cross-branch integration:
