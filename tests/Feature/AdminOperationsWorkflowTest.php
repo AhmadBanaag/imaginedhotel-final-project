@@ -52,6 +52,25 @@ it('updates room category rate and capacity in database and records audit log', 
         ->and($log->new_values)->toBe(['PricePerNight' => 1299.5, 'maxGuest' => 2]);
 });
 
+it('lets only an admin update the OTC deposit for new reservations', function () {
+    $this->seed();
+    $customer = User::where('email', 'guest@imaginedhotel.com')->sole();
+    $url = route('admin.categories.otc-deposit.update');
+
+    $this->actingAs($customer)->patch($url, ['down_payment_percent' => 60])->assertForbidden();
+    $this->actingAs(adminUser())->patch($url, ['down_payment_percent' => 101])
+        ->assertSessionHasErrors('down_payment_percent');
+    $this->patch($url, ['down_payment_percent' => 60])
+        ->assertRedirect(route('admin.categories.index'));
+
+    $this->seed(ImaginedHotelInitialSeeder::class);
+    $this->assertDatabaseHas('payment_methods', ['name' => 'OTC', 'down_payment_percent' => 60]);
+    expect((float) Reservation::where('reservation_code', 'IH-DEMO-1002')->sole()->payments()->sole()->amount)
+        ->toBe(1499.50);
+    $this->get(route('admin.categories.index'))->assertOk()->assertSee('60% OTC Deposit')->assertSee('1,199.40');
+    $this->get(route('admin.reservations.create'))->assertOk()->assertSee('Collect 60% now.');
+});
+
 it('creates a walk-in booking without assigning admin as owner and logs it', function () {
     $this->seed(ImaginedHotelInitialSeeder::class);
     $admin = adminUser();

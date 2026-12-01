@@ -9,6 +9,7 @@ use App\Models\Reservation;
 use App\Models\Room;
 use App\Models\User;
 use App\Services\AuditLogService;
+use App\Services\PaymentService;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -34,7 +35,7 @@ class DemoDataSeeder extends Seeder
             ]
         );
 
-        //another admin 
+        // another admin
         $admin2 = User::firstOrCreate(
             ['email' => 'admin2@imaginedhotel.com'],
             [
@@ -68,6 +69,8 @@ class DemoDataSeeder extends Seeder
         $doubleRoom = Room::where('room_number', 'Room 201')->firstOrFail();
         $familyRoom = Room::where('room_number', 'Room 302')->firstOrFail();
         $deluxeRoom = Room::where('room_number', 'Room 401')->firstOrFail();
+        $familyStayTotal = 2999.00;
+        $familyDeposit = app(PaymentService::class)->calculateOtcDepositInCentavos((int) round($familyStayTotal * 100)) / 100;
 
         $samples = [
             [
@@ -77,8 +80,8 @@ class DemoDataSeeder extends Seeder
             ],
             [
                 'guest' => ['user_id' => null, 'first_name' => 'Juan', 'last_name' => 'Dela Cruz', 'email' => 'juan@example.com', 'phone_number' => '09182345678'],
-                'reservation' => ['room_id' => $familyRoom->room_id, 'reservation_code' => 'IH-DEMO-1002', 'check_in_date' => now()->addDays(5)->toDateString(), 'check_out_date' => now()->addDays(6)->toDateString(), 'total_amount' => 2999.00, 'status' => 'pending'],
-                'payment' => ['payment_method_id' => $otc->id, 'amount' => 1499.50, 'status' => 'pending', 'reference_number' => null, 'receipt_number' => null, 'verified_by' => null, 'paid_at' => null],
+                'reservation' => ['room_id' => $familyRoom->room_id, 'reservation_code' => 'IH-DEMO-1002', 'check_in_date' => now()->addDays(5)->toDateString(), 'check_out_date' => now()->addDays(6)->toDateString(), 'total_amount' => $familyStayTotal, 'status' => 'pending'],
+                'payment' => ['payment_method_id' => $otc->id, 'amount' => $familyDeposit, 'status' => 'pending', 'reference_number' => null, 'receipt_number' => null, 'verified_by' => null, 'paid_at' => null],
             ],
             [
                 'guest' => ['user_id' => $customer->id, 'first_name' => 'Carlo', 'last_name' => 'Reyes', 'email' => 'carlo@example.com', 'phone_number' => '09193456789'],

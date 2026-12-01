@@ -55,7 +55,7 @@
                     </div>
                     <div class="flex items-center gap-2 p-3 rounded-xl bg-white/5 border border-white/10">
                         <i class="ri-wallet-3-line text-emerald-400 text-lg"></i>
-                        <span>50% OTC or E-Wallet QR</span>
+                        <span>OTC deposit or E-Wallet QR</span>
                     </div>
                     <div class="flex items-center gap-2 p-3 rounded-xl bg-white/5 border border-white/10">
                         <i class="ri-shield-check-line text-indigo-400 text-lg"></i>

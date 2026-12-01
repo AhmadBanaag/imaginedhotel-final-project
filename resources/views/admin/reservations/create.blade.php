@@ -13,6 +13,7 @@
     checkIn: @js(old('check_in', date('Y-m-d'))),
     checkOut: @js(old('check_out', date('Y-m-d', strtotime('+1 day')))),
     paymentMethod: @js(old('payment_method', 'otc')),
+    otcPercent: @js($otcPercent),
     get selectedCategory() {
         return this.categories.find(c => c.slug === this.selectedSlug)
             || this.categories[0]
@@ -29,9 +30,11 @@
         return Number(this.selectedCategory.rate) * this.nights;
     },
     get amountPaidNow() {
+        const totalInCentavos = Math.round(this.totalCost * 100);
+        const hundredthsOfPercent = Math.round(this.otcPercent * 100);
         return this.paymentMethod === 'ewallet'
             ? this.totalCost
-            : Math.round(this.totalCost * 0.5);
+            : Math.round(totalInCentavos * hundredthsOfPercent / 10000) / 100;
     },
     get balanceDue() {
         return this.totalCost - this.amountPaidNow;
@@ -67,6 +70,7 @@
 
             <form id="walkInForm" method="POST" action="{{ route('admin.reservations.store') }}" class="space-y-5">
                 @csrf
+                <input type="hidden" name="quoted_otc_percent" value="{{ $otcPercent }}">
 
                 <!-- 1. Guest Information -->
                 <div class="rounded-2xl border border-slate-200 p-5 space-y-4">
@@ -147,7 +151,7 @@
                             <input type="radio" name="payment_method" value="otc" x-model="paymentMethod" class="mt-0.5 text-[#06923E] focus:ring-[#06923E]">
                             <div>
                                 <span class="font-bold text-slate-900 block">Over-the-Counter (OTC)</span>
-                                <span class="text-slate-500">Collect 50% down payment now; remaining 50% due at check-in.</span>
+                                <span class="text-slate-500">Collect {{ $otcPercent }}% now. The remaining {{ round(100 - $otcPercent, 2) }}% is due at check-in.</span>
                             </div>
                         </label>
 
@@ -200,7 +204,7 @@
                         <span class="text-[#06923E]" x-text="formatPeso(totalCost)"></span>
                     </div>
                     <div class="flex justify-between text-emerald-700 font-semibold pt-1">
-                        <span x-text="paymentMethod === 'ewallet' ? 'Due Now (100% E-Wallet)' : 'Deposit Due Now (50% OTC)'"></span>
+                        <span x-text="paymentMethod === 'ewallet' ? 'Due Now (100% E-Wallet)' : 'Deposit Due Now ({{ $otcPercent }}% OTC)'"></span>
                         <span x-text="formatPeso(amountPaidNow)"></span>
                     </div>
                     <div class="flex justify-between text-slate-500">

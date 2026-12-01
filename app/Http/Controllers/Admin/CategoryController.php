@@ -2,22 +2,38 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Domain\Payments\OtcPaymentChannel;
 use App\Http\Controllers\Controller;
+use App\Models\PaymentMethod;
 use App\Models\RoomType;
 use App\Services\AuditLogService;
+use App\Services\PaymentService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class CategoryController extends Controller
 {
-    public function index(): View
+    public function index(PaymentService $payments): View
     {
         $roomTypes = RoomType::withCount('rooms')
             ->orderBy('PricePerNight')
             ->get();
 
-        return view('admin.categories.index', compact('roomTypes'));
+        $otcChannel = $payments->resolveChannel('otc');
+
+        return view('admin.categories.index', compact('roomTypes', 'otcChannel'));
+    }
+
+    public function updateOtcDeposit(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'down_payment_percent' => ['required', 'numeric', 'decimal:0,2', 'between:0.01,100'],
+        ]);
+
+        PaymentMethod::updateOrCreate(['name' => OtcPaymentChannel::METHOD_NAME], $validated);
+
+        return redirect()->route('admin.categories.index')->with('success', 'OTC down payment updated.');
     }
 
     public function update(Request $request, RoomType $roomType): RedirectResponse

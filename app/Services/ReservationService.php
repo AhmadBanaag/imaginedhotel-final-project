@@ -53,7 +53,10 @@ class ReservationService
                 ) / 100;
                 $reservation->save();
                 app(PaymentService::class)->recordPending(
-                    $reservation, $details['payment_method'], $details['ref_number'] ?? null
+                    $reservation,
+                    $details['payment_method'],
+                    $details['ref_number'] ?? null,
+                    isset($details['quoted_otc_percent']) ? (float) $details['quoted_otc_percent'] : null,
                 );
 
                 return $reservation;
