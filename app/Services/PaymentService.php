@@ -9,6 +9,7 @@ use App\Domain\Payments\PaymentChannelInterface;
 use App\Models\Payment;
 use App\Models\PaymentMethod;
 use App\Models\Reservation;
+use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
 
 class PaymentService
@@ -16,15 +17,28 @@ class PaymentService
     public function resolveChannel(string $method): PaymentChannelInterface
     {
         return match (strtolower(trim($method))) {
-            'otc' => new OtcPaymentChannel,
+            'otc' => new OtcPaymentChannel($this->otcDownPaymentPercent()),
             'ewallet', 'e-wallet' => new EwalletPaymentChannel,
             default => throw new InvalidArgumentException("Unsupported payment method [{$method}]."),
         };
     }
 
-    public function recordPending(Reservation $reservation, string $method, ?string $reference): void
+    public function otcDownPaymentPercent(): float
+    {
+        $percent = PaymentMethod::where('name', OtcPaymentChannel::METHOD_NAME)->value('down_payment_percent');
+
+        return (float) ($percent ?? OtcPaymentChannel::DEFAULT_DOWN_PAYMENT_PERCENT);
+    }
+
+    public function recordPending(Reservation $reservation, string $method, ?string $reference, ?float $quotedOtcPercent = null): void
     {
         $channel = $this->resolveChannel($method);
+
+        if ($channel instanceof OtcPaymentChannel && $quotedOtcPercent !== null && $quotedOtcPercent !== $channel->downPaymentPercent()) {
+            throw ValidationException::withMessages([
+                'payment_method' => 'The OTC down payment changed. Review the updated amount and submit again.',
+            ]);
+        }
 
         $paymentMethod = PaymentMethod::firstOrCreate(
             ['name' => $channel->methodName()],
@@ -42,7 +56,7 @@ class PaymentService
 
     public function calculateOtcDepositInCentavos(int $totalInCentavos): int
     {
-        return (new OtcPaymentChannel)->calculateInitialChargeInCentavos($totalInCentavos);
+        return $this->resolveChannel('otc')->calculateInitialChargeInCentavos($totalInCentavos);
     }
 
     public function refundAmounts(iterable $payments): array

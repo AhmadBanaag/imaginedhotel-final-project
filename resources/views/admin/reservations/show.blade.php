@@ -39,14 +39,14 @@
             @elseif($booking->status === 'confirmed')
                 <form method="POST" action="{{ route('admin.reservations.check-in', $booking) }}" class="mt-4">
                     @csrf @method('PATCH')
-                    <button class="w-full rounded-xl bg-purple-700 px-3 py-2 text-sm font-semibold text-white hover:bg-purple-800 transition cursor-pointer">
+                    <button class="w-full rounded-xl bg-[#EDC92C] px-3 py-2 text-sm font-semibold text-white hover:bg-[#06923E] transition cursor-pointer">
                         Check In Guest
                     </button>
                 </form>
             @elseif($booking->status === 'checked_in')
-                <form method="POST" action="{{ route('admin.reservations.check-out', $booking) }}" class="mt-4">
+                <form method="POST" action="{{ route('admin.reservations.check-out', $booking) }}" class="mt-4">    
                     @csrf @method('PATCH')
-                    <button class="w-full rounded-xl bg-amber-500 px-3 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-600 transition cursor-pointer">
+                    <button class="w-full rounded-xl bg-[#EDC92C] px-3 py-2 text-sm font-semibold text-slate-950 hover:bg-[#06923E] transition cursor-pointer">
                         Check Out Guest
                     </button>
                 </form>

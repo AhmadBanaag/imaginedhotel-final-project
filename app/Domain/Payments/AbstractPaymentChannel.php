@@ -8,14 +8,14 @@ abstract class AbstractPaymentChannel implements PaymentChannelInterface
 {
     protected string $methodName;
 
-    protected int $downPaymentPercent;
+    protected float $downPaymentPercent;
 
     public function methodName(): string
     {
         return $this->methodName;
     }
 
-    public function downPaymentPercent(): int
+    public function downPaymentPercent(): float
     {
         return $this->downPaymentPercent;
     }

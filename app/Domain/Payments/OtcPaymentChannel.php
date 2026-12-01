@@ -2,11 +2,22 @@
 
 namespace App\Domain\Payments;
 
+use InvalidArgumentException;
+
 class OtcPaymentChannel extends AbstractPaymentChannel
 {
-    protected string $methodName = 'OTC';
+    public const METHOD_NAME = 'OTC';
 
-    protected int $downPaymentPercent = 50;
+    public const DEFAULT_DOWN_PAYMENT_PERCENT = 50;
+
+    protected string $methodName = self::METHOD_NAME;
+
+    public function __construct(protected float $downPaymentPercent = self::DEFAULT_DOWN_PAYMENT_PERCENT)
+    {
+        if (! is_finite($downPaymentPercent) || $downPaymentPercent < 0.01 || $downPaymentPercent > 100) {
+            throw new InvalidArgumentException('The OTC down payment must be between 0.01% and 100%.');
+        }
+    }
 
     public function code(): string
     {
@@ -17,7 +28,9 @@ class OtcPaymentChannel extends AbstractPaymentChannel
     {
         $this->guardPositiveTotal($totalInCentavos);
 
-        return intdiv($totalInCentavos + 1, 2);
+        $hundredthsOfPercent = (int) round($this->downPaymentPercent * 100);
+
+        return intdiv($totalInCentavos * $hundredthsOfPercent + 5000, 10000);
     }
 
     public function resolveReference(?string $reference): ?string

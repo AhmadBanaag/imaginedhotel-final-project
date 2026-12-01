@@ -10,7 +10,7 @@
 
     <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm" aria-labelledby="booking-filters">
         <h1 id="booking-filters" class="text-xl font-semibold text-slate-900">All Bookings</h1>
-        <form method="GET" action="{{ route('admin.reservations.index') }}" class="mt-4 grid grid-cols-1 gap-3 md:grid-cols-[1fr_220px_auto]">
+        <form method="GET" action="{{ route('admin.reservations.index') }}" class="mt-4 grid grid-cols-1 gap-3 md:grid-cols-[2fr_220px_auto]">
             <label class="sr-only" for="search">Search reservations</label>
             <input id="search" name="search" value="{{ request('search') }}" placeholder="Search code, guest, or room" class="rounded-xl border-slate-300 text-sm focus:border-emerald-600 focus:ring-emerald-600">
             <label class="sr-only" for="status">Filter by status</label>
@@ -18,7 +18,10 @@
                 <option value="">All statuses</option>
                 @foreach($statuses as $status)<option value="{{ $status }}" @selected(request('status') === $status)>{{ str_replace('_', ' ', ucfirst($status)) }} ({{ $counts->get($status, 0) }})</option>@endforeach
             </select>
-            <button class="rounded-xl bg-slate-900 px-3 py-2 text-sm font-semibold text-white transition duration-300 hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:ring-offset-2 active:scale-[0.98]">Apply filters</button>
+            <div class="flex items-center gap-2">
+                <button class="rounded-xl bg-[#EDC92C] px-3 py-2 text-sm font-semibold text-white transition duration-300 hover:bg-[#06923E] focus:outline-none focus:ring-2 focus:ring-slate-900 focus:ring-offset-2 active:scale-[0.98]">Apply filters</button>
+                <a href="{{ route('admin.reservations.create') }}" class="rounded-xl bg-[#EDC92C] px-3 py-2 text-sm font-semibold text-white transition duration-300 hover:bg-[#06923E] focus:outline-none focus:ring-2 focus:ring-slate-900 focus:ring-offset-2 active:scale-[0.98]">Book a Room</a>
+            </div>
         </form>
     </section>
 

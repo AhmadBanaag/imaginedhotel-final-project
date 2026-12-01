@@ -34,7 +34,7 @@
                     placeholder="Search staff name or log details..."
                     class="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl border-slate-200 focus:ring-[#EDC92C] focus:border-[#EDC92C]">
             </div>
-            <button type="submit" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition">
+            <button type="submit" class="px-3 py-1.5 rounded-xl bg-[#EDC92C] text-white text-xs font-semibold hover:bg-[#06923E] transition">
                 Search
             </button>
         </form>

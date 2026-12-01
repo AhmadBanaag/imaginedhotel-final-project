@@ -2,6 +2,8 @@
 
 namespace Database\Seeders;
 
+use App\Domain\Payments\OtcPaymentChannel;
+use App\Models\PaymentMethod;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -9,7 +11,7 @@ class ImaginedHotelInitialSeeder extends Seeder
 {
     public function run(): void
     {
-        foreach (['admin', 'guest', 'account_user'] as $roleName) {
+        foreach (['admin', 'account_user'] as $roleName) {
             DB::table('user_roles')->updateOrInsert(
                 ['role_name' => $roleName],
                 ['created_at' => now(), 'updated_at' => now()]
@@ -63,18 +65,10 @@ class ImaginedHotelInitialSeeder extends Seeder
             );
         }
 
-        foreach ([
-            ['name' => 'OTC',      'down_payment_percent' => 50.00],
-            ['name' => 'E-Wallet', 'down_payment_percent' => 100.00],
-        ] as $method) {
-            DB::table('payment_methods')->updateOrInsert(
-                ['name' => $method['name']],
-                [
-                    'down_payment_percent' => $method['down_payment_percent'],
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ]
-            );
-        }
+        PaymentMethod::firstOrCreate(
+            ['name' => OtcPaymentChannel::METHOD_NAME],
+            ['down_payment_percent' => OtcPaymentChannel::DEFAULT_DOWN_PAYMENT_PERCENT],
+        );
+        PaymentMethod::updateOrCreate(['name' => 'E-Wallet'], ['down_payment_percent' => 100]);
     }
 }

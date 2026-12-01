@@ -22,11 +22,11 @@ it('redirects unauthenticated visitors away from all admin routes', function (st
     'admin users' => 'admin.users.index',
 ]);
 
-it('forbids guest, account_user, and deactivated admin users from accessing admin routes', function (string $roleName, bool $isActive) {
+it('forbids non-admin, unassigned, and deactivated admin users from accessing admin routes', function (?string $roleName, bool $isActive) {
     $this->seed(ImaginedHotelInitialSeeder::class);
 
     $user = User::factory()->create([
-        'role_id' => roleId($roleName),
+        'role_id' => $roleName ? roleId($roleName) : null,
         'is_active' => $isActive,
     ]);
 
@@ -35,7 +35,7 @@ it('forbids guest, account_user, and deactivated admin users from accessing admi
     $this->actingAs($user)->get(route('admin.reports.index'))->assertForbidden();
     $this->actingAs($user)->get(route('admin.audit-trails.index'))->assertForbidden();
 })->with([
-    'guest role' => ['guest', true],
+    'unassigned role' => [null, true],
     'account_user role' => ['account_user', true],
     'deactivated admin' => ['admin', false],
 ]);
@@ -56,12 +56,12 @@ it('blocks deactivated accounts from logging in', function () {
     $this->assertGuest();
 });
 
-it('routes dashboard cleanly by role for admin, account_user, and guest', function () {
+it('routes dashboard cleanly by role for admin, account_user, and unassigned users', function () {
     $this->seed(ImaginedHotelInitialSeeder::class);
 
     $admin = User::factory()->create(['role_id' => roleId('admin'), 'is_active' => true]);
     $accountUser = User::factory()->create(['role_id' => roleId('account_user'), 'is_active' => true]);
-    $guest = User::factory()->create(['role_id' => roleId('guest'), 'is_active' => true]);
+    $unassigned = User::factory()->create(['role_id' => null, 'is_active' => true]);
 
     $this->actingAs($admin)
         ->get(route('dashboard'))
@@ -72,7 +72,7 @@ it('routes dashboard cleanly by role for admin, account_user, and guest', functi
         ->assertOk()
         ->assertSee('My Account Dashboard');
 
-    $this->actingAs($guest)
+    $this->actingAs($unassigned)
         ->get(route('dashboard'))
         ->assertRedirect(route('guest.dashboard'));
 });

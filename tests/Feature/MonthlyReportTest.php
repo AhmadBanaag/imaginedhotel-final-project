@@ -73,7 +73,9 @@ test('admin reports page and record audit log', function () {
     $this->actingAs($admin)
         ->get(route('admin.reports.index', ['month' => '2026-11']))
         ->assertOk()
-        ->assertSee('November 2026');
+        ->assertSee('November 2026')
+        ->assertSee('Print Report')
+        ->assertSee('window.print()', false);
 });
 
 test('monthly report counts E-Wallet payments saved with hyphenated method name', function () {

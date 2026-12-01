@@ -8,7 +8,7 @@ class EwalletPaymentChannel extends AbstractPaymentChannel
 {
     protected string $methodName = 'E-Wallet';
 
-    protected int $downPaymentPercent = 100;
+    protected float $downPaymentPercent = 100;
 
     public function code(): string
     {

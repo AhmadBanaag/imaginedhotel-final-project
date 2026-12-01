@@ -26,11 +26,6 @@ Route::get('/', function () {
     return view('landing');
 })->name('landing');
 
-// Dedicated Hotel Sign-In Page (Leaves default auth/login.blade.php untouched for Laravel backend)
-Route::get('/signin', function () {
-    return view('signin');
-})->name('signin');
-
 // Rooms Catalog & Search (Open to all guests)
 Route::get('/rooms', [PublicRoomController::class, 'index'])
     ->name('rooms.index');
@@ -207,6 +202,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:access-admin'])
     // Categories & Rates
     Route::get('/categories', [CategoryController::class, 'index'])
         ->name('categories.index');
+    Route::patch('/categories/otc-deposit', [CategoryController::class, 'updateOtcDeposit'])
+        ->name('categories.otc-deposit.update');
     Route::patch('/categories/{roomType}', [CategoryController::class, 'update'])
         ->name('categories.update');
 

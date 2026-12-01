@@ -8,7 +8,7 @@ interface PaymentChannelInterface
 
     public function methodName(): string;
 
-    public function downPaymentPercent(): int;
+    public function downPaymentPercent(): float;
 
     public function calculateInitialChargeInCentavos(int $totalInCentavos): int;
 

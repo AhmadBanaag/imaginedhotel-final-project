@@ -23,7 +23,8 @@ it('saves a guest stay and rejects a second overlapping booking', function () {
         ->assertOk()
         ->assertSee('Reservation recorded')
         ->assertSee('Room 101');
-    $admin = User::factory()->create(['role_id' => 1, 'is_active' => true]);
+    $adminRoleId = (int) DB::table('user_roles')->where('role_name', 'admin')->value('role_id');
+    $admin = User::factory()->create(['role_id' => $adminRoleId, 'is_active' => true]);
     $this->actingAs($admin)->get(route('admin.dashboard'))
         ->assertOk()
         ->assertSee($booking->reservation_code)
@@ -37,6 +38,30 @@ it('saves a guest stay and rejects a second overlapping booking', function () {
     $this->assertDatabaseCount('admin_notifications', 2);
 });
 
+it('quotes and records the configured OTC deposit after rejecting a stale quote', function () {
+    $this->seed(ImaginedHotelInitialSeeder::class);
+    DB::table('payment_methods')->where('name', 'OTC')->update(['down_payment_percent' => 60]);
+    $bookingForm = route('reservations.create', ['room_type' => 'double']);
+    $data = [
+        'room_type' => 'double', 'first_name' => 'Test', 'last_name' => 'Guest',
+        'email' => 'guest@example.test', 'phone_number' => '09170000000',
+        'check_in' => today()->addDay()->toDateString(), 'check_out' => today()->addDays(2)->toDateString(),
+        'payment_method' => 'otc',
+    ];
+
+    $this->get($bookingForm)->assertOk()->assertSee('Pay 60%')->assertSee('remaining 40%');
+    $this->from($bookingForm)->post(route('reservations.store'), $data + ['quoted_otc_percent' => '50'])
+        ->assertRedirect($bookingForm)
+        ->assertSessionHasErrors('payment_method');
+    $this->assertDatabaseCount('reservations', 0);
+    $this->assertDatabaseCount('payments', 0);
+
+    $this->post(route('reservations.store'), $data + ['quoted_otc_percent' => '60'])
+        ->assertRedirect(route('reservations.confirmation'));
+    $this->assertDatabaseHas('payments', ['amount' => 1199.40, 'status' => 'pending']);
+    $this->get(route('reservations.confirmation'))->assertOk()->assertSee('1,199.40');
+});
+
 it('allows only staff to verify a pending deposit and records who confirmed it', function () {
     $this->seed(ImaginedHotelInitialSeeder::class);
     $this->post(route('reservations.store'), [
@@ -47,9 +72,11 @@ it('allows only staff to verify a pending deposit and records who confirmed it',
     ])->assertSessionHasNoErrors();
     $payment = Payment::sole();
     $url = route('admin.payments.verify', $payment);
-    $customer = User::factory()->create(['role_id' => 3]);
+    $customerRoleId = (int) DB::table('user_roles')->where('role_name', 'account_user')->value('role_id');
+    $adminRoleId = (int) DB::table('user_roles')->where('role_name', 'admin')->value('role_id');
+    $customer = User::factory()->create(['role_id' => $customerRoleId]);
     $this->actingAs($customer)->patch($url)->assertForbidden();
-    $staff = User::factory()->create(['role_id' => 1, 'is_active' => true]);
+    $staff = User::factory()->create(['role_id' => $adminRoleId, 'is_active' => true]);
     $this->actingAs($staff)->get(route('admin.payments.index'))->assertOk()->assertSee('999.50');
     $this->patch($url)->assertRedirect(route('admin.payments.index'));
     $this->patch($url)->assertSessionHas('status', 'This payment is no longer pending.');
@@ -126,9 +153,11 @@ it('allows only active admin staff to confirm a paid pending reservation', funct
     $booking = Reservation::sole();
     $booking->payments()->update(['status' => 'verified']);
     $url = route('admin.reservations.confirm', $booking);
-    $customer = User::factory()->create(['role_id' => 3, 'is_active' => true]);
+    $customerRoleId = (int) DB::table('user_roles')->where('role_name', 'account_user')->value('role_id');
+    $customer = User::factory()->create(['role_id' => $customerRoleId, 'is_active' => true]);
     $this->actingAs($customer)->patch($url)->assertForbidden();
-    $admin = User::factory()->create(['role_id' => 1, 'is_active' => true]);
+    $adminRoleId = (int) DB::table('user_roles')->where('role_name', 'admin')->value('role_id');
+    $admin = User::factory()->create(['role_id' => $adminRoleId, 'is_active' => true]);
     $this->actingAs($admin)->patch($url, ['confirmation_remarks' => 'Payment checked.'])
         ->assertRedirect(route('admin.reservations.show', $booking));
     expect($booking->refresh()->status)->toBe('confirmed');

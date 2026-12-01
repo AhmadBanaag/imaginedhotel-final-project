@@ -7,6 +7,7 @@ use App\Http\Requests\StoreReservationRequest;
 use App\Models\Reservation;
 use App\Models\RoomType;
 use App\Services\AuditLogService;
+use App\Services\PaymentService;
 use App\Services\ReservationService;
 use App\Services\RoomSearchService;
 use Illuminate\Http\RedirectResponse;
@@ -77,7 +78,7 @@ class ReservationController extends Controller
         return redirect()->route('admin.reservations.show', $reservation)->with('status', 'Reservation confirmed.');
     }
 
-    public function create(RoomSearchService $search): View
+    public function create(RoomSearchService $search, PaymentService $payments): View
     {
         $categories = RoomType::withCount([
             'rooms as available_rooms_count' => fn ($q) => $q->where('status', 'available'),
@@ -88,7 +89,10 @@ class ReservationController extends Controller
             'available_units' => (int) $type->available_rooms_count,
         ]);
 
-        return view('admin.reservations.create', compact('categories'));
+        return view('admin.reservations.create', [
+            'categories' => $categories,
+            'otcPercent' => $payments->otcDownPaymentPercent(),
+        ]);
     }
 
     public function store(StoreReservationRequest $request, ReservationService $service): RedirectResponse
