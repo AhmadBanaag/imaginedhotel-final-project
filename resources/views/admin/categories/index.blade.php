@@ -117,15 +117,17 @@
     <!-- Deposit & Cancellation Policy Breakdown Table -->
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
         <div class="p-5 border-b border-slate-100 flex flex-wrap items-end justify-between gap-4">
-            <h3 class="font-bold text-slate-900 text-sm">Pricings</h3>
+            <h3 class="font-bold text-slate-900 text-sm pb-2">Pricings</h3>
             <form method="POST" action="{{ route('admin.categories.otc-deposit.update') }}" class="flex flex-wrap items-end gap-3">
                 @csrf
                 @method('PATCH')
                 <div class="grid gap-1">
-                    <label for="down_payment_percent" class="text-xs font-medium text-slate-700">OTC down payment (%)</label>
-                    <input id="down_payment_percent" name="down_payment_percent" type="number" min="0.01" max="100" step="0.01" required
-                        value="{{ old('down_payment_percent', $otcChannel->downPaymentPercent()) }}"
-                        class="w-28 rounded-xl border-slate-200 text-sm focus:border-[#06923E] focus:ring-[#06923E]">
+                    <div>
+                        <label for="down_payment_percent" class="text-xs font-medium text-slate-700">OTC down payment (%)</label>
+                        <input id="down_payment_percent" name="down_payment_percent" type="number" min="0.01" max="100" step="0.01" required
+                            value="{{ old('down_payment_percent', $otcChannel->downPaymentPercent()) }}"
+                            class="w-28 rounded-xl border-slate-200 text-sm focus:border-[#06923E] focus:ring-[#06923E]">
+                    </div>
                 </div>
                 <button type="submit" class="rounded-xl bg-[#06923E] px-4 py-2 text-sm font-semibold text-white hover:bg-[#057a34] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#06923E]">
                     Save deposit rate
