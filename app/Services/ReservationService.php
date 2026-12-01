@@ -57,6 +57,7 @@ class ReservationService
                     $details['payment_method'],
                     $details['ref_number'] ?? null,
                     isset($details['quoted_otc_percent']) ? (float) $details['quoted_otc_percent'] : null,
+                    isset($details['quoted_ewallet_percent']) ? (float) $details['quoted_ewallet_percent'] : null,
                 );
 
                 return $reservation;

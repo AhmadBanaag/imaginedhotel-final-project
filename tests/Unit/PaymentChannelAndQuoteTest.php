@@ -31,10 +31,15 @@ it('enforces channel invariants against non-positive totals and blank e-wallet r
         ->toThrow(InvalidArgumentException::class);
 });
 
-it('rounds a configured fractional OTC deposit to the nearest centavo', function () {
+it('rounds a configured fractional deposit to the nearest centavo for both OTC and E-Wallet', function () {
     $otc = new OtcPaymentChannel(62.5);
+    $ewallet = new EwalletPaymentChannel(62.5);
 
-    expect($otc->calculateInitialChargeInCentavos(99900))->toBe(62438);
+    expect($otc->calculateInitialChargeInCentavos(99900))->toBe(62438)
+        ->and($ewallet->calculateInitialChargeInCentavos(99900))->toBe(62438);
+
+    expect(fn () => new EwalletPaymentChannel(0))->toThrow(InvalidArgumentException::class);
+    expect(fn () => new EwalletPaymentChannel(101))->toThrow(InvalidArgumentException::class);
 });
 
 it('encapsulates stay dates and nightly rate invariants inside StayQuote', function () {

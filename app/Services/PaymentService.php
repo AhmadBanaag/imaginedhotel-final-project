@@ -18,25 +18,52 @@ class PaymentService
     {
         return match (strtolower(trim($method))) {
             'otc' => new OtcPaymentChannel($this->otcDownPaymentPercent()),
-            'ewallet', 'e-wallet' => new EwalletPaymentChannel,
+            'ewallet', 'e-wallet' => new EwalletPaymentChannel($this->ewalletDownPaymentPercent()),
             default => throw new InvalidArgumentException("Unsupported payment method [{$method}]."),
         };
     }
 
     public function otcDownPaymentPercent(): float
     {
-        $percent = PaymentMethod::where('name', OtcPaymentChannel::METHOD_NAME)->value('down_payment_percent');
-
-        return (float) ($percent ?? OtcPaymentChannel::DEFAULT_DOWN_PAYMENT_PERCENT);
+        return $this->configuredDownPaymentPercent(
+            OtcPaymentChannel::METHOD_NAME,
+            OtcPaymentChannel::DEFAULT_DOWN_PAYMENT_PERCENT
+        );
     }
 
-    public function recordPending(Reservation $reservation, string $method, ?string $reference, ?float $quotedOtcPercent = null): void
+    public function ewalletDownPaymentPercent(): float
     {
+        return $this->configuredDownPaymentPercent(
+            EwalletPaymentChannel::METHOD_NAME,
+            EwalletPaymentChannel::DEFAULT_DOWN_PAYMENT_PERCENT
+        );
+    }
+
+    private function configuredDownPaymentPercent(string $methodName, float $default): float
+    {
+        $percent = PaymentMethod::where('name', $methodName)->value('down_payment_percent');
+
+        return (float) ($percent ?? $default);
+    }
+
+    public function recordPending(
+        Reservation $reservation,
+        string $method,
+        ?string $reference,
+        ?float $quotedOtcPercent = null,
+        ?float $quotedEwalletPercent = null,
+    ): void {
         $channel = $this->resolveChannel($method);
 
-        if ($channel instanceof OtcPaymentChannel && $quotedOtcPercent !== null && $quotedOtcPercent !== $channel->downPaymentPercent()) {
+        $quotedPercent = match (true) {
+            $channel instanceof OtcPaymentChannel => $quotedOtcPercent,
+            $channel instanceof EwalletPaymentChannel => $quotedEwalletPercent,
+            default => null,
+        };
+
+        if ($quotedPercent !== null && $quotedPercent !== $channel->downPaymentPercent()) {
             throw ValidationException::withMessages([
-                'payment_method' => 'The OTC down payment changed. Review the updated amount and submit again.',
+                'payment_method' => "The {$channel->methodName()} down payment changed. Review the updated amount and submit again.",
             ]);
         }
 

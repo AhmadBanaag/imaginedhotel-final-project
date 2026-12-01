@@ -14,9 +14,7 @@ class OtcPaymentChannel extends AbstractPaymentChannel
 
     public function __construct(protected float $downPaymentPercent = self::DEFAULT_DOWN_PAYMENT_PERCENT)
     {
-        if (! is_finite($downPaymentPercent) || $downPaymentPercent < 0.01 || $downPaymentPercent > 100) {
-            throw new InvalidArgumentException('The OTC down payment must be between 0.01% and 100%.');
-        }
+        $this->guardDownPaymentPercent($downPaymentPercent, self::METHOD_NAME);
     }
 
     public function code(): string
@@ -26,11 +24,7 @@ class OtcPaymentChannel extends AbstractPaymentChannel
 
     public function calculateInitialChargeInCentavos(int $totalInCentavos): int
     {
-        $this->guardPositiveTotal($totalInCentavos);
-
-        $hundredthsOfPercent = (int) round($this->downPaymentPercent * 100);
-
-        return intdiv($totalInCentavos * $hundredthsOfPercent + 5000, 10000);
+        return $this->calculatePercentageChargeInCentavos($totalInCentavos);
     }
 
     public function resolveReference(?string $reference): ?string

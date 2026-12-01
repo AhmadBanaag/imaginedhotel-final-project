@@ -62,6 +62,28 @@ it('quotes and records the configured OTC deposit after rejecting a stale quote'
     $this->get(route('reservations.confirmation'))->assertOk()->assertSee('1,199.40');
 });
 
+it('quotes and records the configured E-Wallet deposit after rejecting a stale quote', function () {
+    $this->seed(ImaginedHotelInitialSeeder::class);
+    DB::table('payment_methods')->where('name', 'E-Wallet')->update(['down_payment_percent' => 75]);
+    $bookingForm = route('reservations.create', ['room_type' => 'double']);
+    $data = [
+        'room_type' => 'double', 'first_name' => 'Test', 'last_name' => 'Guest',
+        'email' => 'guest@example.test', 'phone_number' => '09170000000',
+        'check_in' => today()->addDay()->toDateString(), 'check_out' => today()->addDays(2)->toDateString(),
+        'payment_method' => 'ewallet', 'ref_number' => 'GCASH-7500',
+    ];
+
+    $this->get($bookingForm)->assertOk()->assertSee('Pay 75%');
+    $this->from($bookingForm)->post(route('reservations.store'), $data + ['quoted_ewallet_percent' => '100'])
+        ->assertRedirect($bookingForm)
+        ->assertSessionHasErrors('payment_method');
+    $this->assertDatabaseCount('reservations', 0);
+
+    $this->post(route('reservations.store'), $data + ['quoted_ewallet_percent' => '75'])
+        ->assertRedirect(route('reservations.confirmation'));
+    $this->assertDatabaseHas('payments', ['amount' => 1499.25, 'status' => 'pending', 'reference_number' => 'GCASH-7500']);
+});
+
 it('allows only staff to verify a pending deposit and records who confirmed it', function () {
     $this->seed(ImaginedHotelInitialSeeder::class);
     $this->post(route('reservations.store'), [

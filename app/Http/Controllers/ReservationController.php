@@ -30,6 +30,7 @@ class ReservationController extends Controller
         return view('reservations.create', [
             'rates' => $rates,
             'otcPercent' => $payments->otcDownPaymentPercent(),
+            'ewalletPercent' => $payments->ewalletDownPaymentPercent(),
         ]);
     }
 

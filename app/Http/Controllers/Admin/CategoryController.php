@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Domain\Payments\OtcPaymentChannel;
+use App\Domain\Payments\EwalletPaymentChannel;
 use App\Http\Controllers\Controller;
 use App\Models\PaymentMethod;
 use App\Models\RoomType;
@@ -21,19 +22,27 @@ class CategoryController extends Controller
             ->get();
 
         $otcChannel = $payments->resolveChannel('otc');
+        $ewalletChannel = $payments->resolveChannel('ewallet');
 
-        return view('admin.categories.index', compact('roomTypes', 'otcChannel'));
+        return view('admin.categories.index', compact('roomTypes', 'otcChannel', 'ewalletChannel'));
     }
 
-    public function updateOtcDeposit(Request $request): RedirectResponse
+    public function updateDepositRates(Request $request): RedirectResponse
     {
+        $rateRules = ['required', 'numeric', 'decimal:0,2', 'between:0.01,100'];
         $validated = $request->validate([
-            'down_payment_percent' => ['required', 'numeric', 'decimal:0,2', 'between:0.01,100'],
+            'otc_down_payment_percent' => $rateRules,
+            'ewallet_down_payment_percent' => $rateRules,
         ]);
 
-        PaymentMethod::updateOrCreate(['name' => OtcPaymentChannel::METHOD_NAME], $validated);
+        foreach ([
+            OtcPaymentChannel::METHOD_NAME => $validated['otc_down_payment_percent'],
+            EwalletPaymentChannel::METHOD_NAME => $validated['ewallet_down_payment_percent'],
+        ] as $methodName => $percent) {
+            PaymentMethod::updateOrCreate(['name' => $methodName], ['down_payment_percent' => $percent]);
+        }
 
-        return redirect()->route('admin.categories.index')->with('success', 'OTC down payment updated.');
+        return redirect()->route('admin.categories.index')->with('success', 'Deposit rates updated.');
     }
 
     public function update(Request $request, RoomType $roomType): RedirectResponse

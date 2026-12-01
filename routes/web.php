@@ -202,8 +202,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:access-admin'])
     // Categories & Rates
     Route::get('/categories', [CategoryController::class, 'index'])
         ->name('categories.index');
-    Route::patch('/categories/otc-deposit', [CategoryController::class, 'updateOtcDeposit'])
-        ->name('categories.otc-deposit.update');
+    Route::patch('/categories/deposit-rates', [CategoryController::class, 'updateDepositRates'])
+        ->name('categories.deposit-rates.update');
     Route::patch('/categories/{roomType}', [CategoryController::class, 'update'])
         ->name('categories.update');
 

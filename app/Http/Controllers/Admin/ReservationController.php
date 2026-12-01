@@ -92,6 +92,7 @@ class ReservationController extends Controller
         return view('admin.reservations.create', [
             'categories' => $categories,
             'otcPercent' => $payments->otcDownPaymentPercent(),
+            'ewalletPercent' => $payments->ewalletDownPaymentPercent(),
         ]);
     }
 

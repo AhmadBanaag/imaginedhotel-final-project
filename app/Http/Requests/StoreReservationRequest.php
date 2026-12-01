@@ -32,6 +32,7 @@ class StoreReservationRequest extends FormRequest
             'check_out' => ['required', 'date_format:Y-m-d', 'after:check_in'],
             'payment_method' => ['required', 'in:otc,ewallet'],
             'quoted_otc_percent' => ['nullable', 'numeric', 'decimal:0,2', 'between:0.01,100'],
+            'quoted_ewallet_percent' => ['nullable', 'numeric', 'decimal:0,2', 'between:0.01,100'],
             'ref_number' => ['nullable', 'required_if:payment_method,ewallet', 'string', 'max:255'],
         ];
     }

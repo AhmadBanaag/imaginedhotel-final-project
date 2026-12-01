@@ -52,23 +52,39 @@ it('updates room category rate and capacity in database and records audit log', 
         ->and($log->new_values)->toBe(['PricePerNight' => 1299.5, 'maxGuest' => 2]);
 });
 
-it('lets only an admin update the OTC deposit for new reservations', function () {
+it('lets only an admin update OTC and E-Wallet deposit rates for new reservations', function () {
     $this->seed();
     $customer = User::where('email', 'guest@imaginedhotel.com')->sole();
-    $url = route('admin.categories.otc-deposit.update');
+    $url = route('admin.categories.deposit-rates.update');
 
-    $this->actingAs($customer)->patch($url, ['down_payment_percent' => 60])->assertForbidden();
-    $this->actingAs(adminUser())->patch($url, ['down_payment_percent' => 101])
-        ->assertSessionHasErrors('down_payment_percent');
-    $this->patch($url, ['down_payment_percent' => 60])
-        ->assertRedirect(route('admin.categories.index'));
+    $this->actingAs($customer)->patch($url, [
+        'otc_down_payment_percent' => 60,
+        'ewallet_down_payment_percent' => 75,
+    ])->assertForbidden();
+
+    $this->actingAs(adminUser())->patch($url, [
+        'otc_down_payment_percent' => 101,
+        'ewallet_down_payment_percent' => 75,
+    ])->assertSessionHasErrors('otc_down_payment_percent');
+
+    $this->patch($url, [
+        'otc_down_payment_percent' => 60,
+        'ewallet_down_payment_percent' => 75,
+    ])->assertRedirect(route('admin.categories.index'));
 
     $this->seed(ImaginedHotelInitialSeeder::class);
     $this->assertDatabaseHas('payment_methods', ['name' => 'OTC', 'down_payment_percent' => 60]);
+    $this->assertDatabaseHas('payment_methods', ['name' => 'E-Wallet', 'down_payment_percent' => 75]);
     expect((float) Reservation::where('reservation_code', 'IH-DEMO-1002')->sole()->payments()->sole()->amount)
-        ->toBe(1499.50);
-    $this->get(route('admin.categories.index'))->assertOk()->assertSee('60% OTC Deposit')->assertSee('1,199.40');
-    $this->get(route('admin.reservations.create'))->assertOk()->assertSee('Collect 60% now.');
+        ->toBe(1499.50)
+        ->and((float) Reservation::where('reservation_code', 'IH-DEMO-1001')->sole()->payments()->sole()->amount)
+        ->toBe(3998.0);
+    $this->get(route('admin.categories.index'))->assertOk()
+        ->assertSee('60% OTC Deposit')->assertSee('1,199.40')
+        ->assertSee('75% E-Wallet')->assertSee('1,499.25');
+    $this->get(route('admin.reservations.create'))->assertOk()
+        ->assertSee('Collect 60% now.')
+        ->assertSee('Collect 75% via transfer reference number.');
 });
 
 it('creates a walk-in booking without assigning admin as owner and logs it', function () {
