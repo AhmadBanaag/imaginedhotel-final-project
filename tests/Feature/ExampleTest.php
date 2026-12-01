@@ -4,7 +4,7 @@ it('returns a successful response for public pages', function (string $routeName
     $this->get(route($routeName))->assertOk();
 })->with([
     'landing' => 'landing',
-    'signin' => 'signin',
+    'login' => 'login',
     'rooms index' => 'rooms.index',
     'reservation create' => 'reservations.create',
     'reservation lookup' => 'reservations.lookup',

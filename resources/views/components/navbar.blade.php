@@ -77,7 +77,7 @@
                             <a href="{{ route('guest.reservations.index') }}" class="block py-2 text-indigo-600 font-medium">My Reservations</a>
                             <a href="{{ route('profile.edit') }}" class="block py-2 text-slate-700 font-medium">Profile</a>
                         @else
-                            <a href="{{ route('signin') }}" class="block py-2 text-slate-700 font-medium">Sign In</a>
+                            <a href="{{ route('login') }}" class="block py-2 text-slate-700 font-medium">Sign In</a>
                             <button type="button" @click="navOpen = false; showRegisterModal = true" class="block w-full text-left py-2 text-indigo-600 font-medium">Register Account</button>
                         @endauth
                     </div>
