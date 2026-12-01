@@ -129,7 +129,7 @@
                             class="w-28 rounded-xl border-slate-200 text-sm focus:border-[#06923E] focus:ring-[#06923E]">
                     </div>
                 </div>
-                <button type="submit" class="rounded-xl bg-[#06923E] px-4 py-2 text-sm font-semibold text-white hover:bg-[#057a34] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#06923E]">
+                <button type="submit" class="rounded-xl bg-[#EDC92C] px-4 py-2 text-sm font-semibold text-white hover:bg-[#06923E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#06923E]">
                     Save deposit rate
                 </button>
             </form>
