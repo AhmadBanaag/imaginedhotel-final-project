@@ -26,11 +26,6 @@ Route::get('/', function () {
     return view('landing');
 })->name('landing');
 
-// Dedicated Hotel Sign-In Page (Leaves default auth/login.blade.php untouched for Laravel backend)
-Route::get('/signin', function () {
-    return view('signin');
-})->name('signin');
-
 // Rooms Catalog & Search (Open to all guests)
 Route::get('/rooms', [PublicRoomController::class, 'index'])
     ->name('rooms.index');
