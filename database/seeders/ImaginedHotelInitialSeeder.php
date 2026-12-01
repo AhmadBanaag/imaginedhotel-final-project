@@ -11,7 +11,7 @@ class ImaginedHotelInitialSeeder extends Seeder
 {
     public function run(): void
     {
-        foreach (['admin', 'guest', 'account_user'] as $roleName) {
+        foreach (['admin', 'account_user'] as $roleName) {
             DB::table('user_roles')->updateOrInsert(
                 ['role_name' => $roleName],
                 ['created_at' => now(), 'updated_at' => now()]

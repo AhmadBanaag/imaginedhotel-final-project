@@ -8,9 +8,9 @@
     $roleBadge = fn (?string $roleName) => match (strtolower($roleName ?? '')) {
         'admin' => 'bg-purple-100 text-purple-800',
         'account_user' => 'bg-blue-100 text-blue-800',
-        'guest' => 'bg-emerald-50 text-emerald-700',
         default => 'bg-slate-100 text-slate-600',
     };
+    $adminRoleId = $roles->firstWhere('role_name', 'admin')?->role_id;
 @endphp
 
 <div class="space-y-6" x-data="{
@@ -42,13 +42,13 @@
             </a>
             @foreach ($roles as $role)
                 <a href="{{ route('admin.users.index', array_filter(['role_id' => $role->role_id, 'q' => $search])) }}"
-                   class="px-3 py-1.5 rounded-lg transition {{ (string) $roleFilter === (string) $role->role_id ? 'bg-slate-900 text-white font-bold' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' }}">
+                class="px-3 py-1.5 rounded-lg transition {{ (string) $roleFilter === (string) $role->role_id ? $roleBadge($role->role_name) . ' font-bold' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' }}">
                     {{ ucwords(str_replace('_', ' ', $role->role_name)) }}
                 </a>
             @endforeach
         </div>
 
-        <div class="flex flex-wrap items-center gap-3">
+        <div class="flex flex-wrap items-center gap-2">
             <form action="{{ route('admin.users.index') }}" method="GET" class="flex items-center gap-2">
                 @if (filled($roleFilter))
                     <input type="hidden" name="role_id" value="{{ $roleFilter }}">
@@ -58,13 +58,13 @@
                     <input type="text" name="q" value="{{ $search }}" placeholder="Search name, email, phone..."
                            class="pl-8 pr-3 py-1.5 text-xs rounded-xl border-slate-200 focus:ring-[#EDC92C] focus:border-[#EDC92C]">
                 </div>
-                <button type="submit" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition cursor-pointer">
+                <button type="submit" class="px-4 py-2 rounded-xl bg-[#EDC92C] hover:bg-[#06923E] text-white text-xs font-semibold transition cursor-pointer">
                     Search
                 </button>
             </form>
 
             <button type="button" @click="showAddModal = true"
-                    class="px-4 py-2 bg-[#06923E] hover:bg-[#057a34] text-white font-semibold text-xs rounded-xl shadow-2xs transition inline-flex items-center gap-1.5 cursor-pointer">
+                    class="px-4 py-2 bg-[#EDC92C] hover:bg-[#06923E] text-white font-semibold text-xs rounded-xl shadow-2xs transition inline-flex items-center gap-1.5 cursor-pointer">
                 <i class="ri-user-add-line"></i> Add New Account
             </button>
         </div>
@@ -235,7 +235,10 @@
                 <h3 class="text-base font-bold text-slate-900">Edit Role</h3>
                 <button type="button" @click="editingUser = null" class="text-slate-400 hover:text-slate-700 cursor-pointer"><i class="ri-close-line text-xl"></i></button>
             </div>
-            <form :action="'{{ url('/admin/users') }}/' + editingUser?.id + '/role'" method="POST" class="space-y-4">
+            <form :action="'{{ url('/admin/users') }}/' + editingUser?.id + '/role'"
+      method="POST"
+      class="space-y-4"
+      @submit="if (editingUser?.id === {{ auth()->id() }} && String(editRoleId) !== '{{ $adminRoleId }}' && !confirm('Warning: Changing your own role away from Admin will immediately remove your access to the Admin Portal. Continue?')) $event.preventDefault()">
                 @csrf
                 @method('PATCH')
                 <div class="text-xs space-y-3">

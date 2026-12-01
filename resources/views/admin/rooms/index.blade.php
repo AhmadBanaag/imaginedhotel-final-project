@@ -125,7 +125,7 @@
                     <option value="booked">Booked</option>
                     <option value="unavailable">Unavailable</option>
                 </select>
-                <a href="{{ route('admin.rooms.create') }}" class="px-4 py-2 bg-[#06923E] hover:bg-[#EDC92C] text-white hover:text-slate-950 font-semibold text-xs rounded-xl shadow-2xs transition inline-flex items-center gap-1.5">
+                <a href="{{ route('admin.rooms.create') }}" class="px-4 py-2 bg-[#EDC92C] hover:bg-[#06923E] text-white hover:text-slate-950 font-semibold text-xs rounded-xl shadow-2xs transition inline-flex items-center gap-1.5">
                     <i class="ri-add-line"></i> Add New Room Unit
                 </a>
             </div>

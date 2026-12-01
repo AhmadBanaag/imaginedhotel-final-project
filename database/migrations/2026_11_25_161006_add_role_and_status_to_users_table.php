@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->foreignId('role_id')->nullable()->constrained('user_roles', 'role_id')->after('id'); // values: 'admin', 'account_user', 'guest'
+            $table->foreignId('role_id')->nullable()->constrained('user_roles', 'role_id')->after('id'); // values: 'admin', 'account_user'
             $table->string('first_name')->nullable()->after('role_id');
             $table->string('last_name')->nullable()->after('first_name');
             $table->string('phone')->nullable()->after('email'); //email is the default login method in the usars table
