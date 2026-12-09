@@ -116,8 +116,29 @@
 
     <!-- Deposit & Cancellation Policy Breakdown Table -->
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
-        <div class="p-5 border-b border-slate-100">
-            <h3 class="font-bold text-slate-900 text-sm">Pricings</h3>
+        <div class="p-5 border-b border-slate-100 flex flex-wrap items-end justify-between gap-4">
+            <h3 class="font-bold text-slate-900 text-3xl pb-3 pl-4">Pricings</h3>
+            <div class="flex flex-wrap items-end gap-4">
+                <form method="POST" action="{{ route('admin.categories.deposit-rates.update') }}" class="flex flex-wrap items-end gap-3">
+                    @csrf
+                    @method('PATCH')
+                    <div class="grid gap-1">
+                        <label for="otc_down_payment_percent" class="text-xs font-medium text-slate-700">OTC down payment (%)</label>
+                        <input id="otc_down_payment_percent" name="otc_down_payment_percent" type="number" min="0.01" max="100" step="0.01" required
+                            value="{{ old('otc_down_payment_percent', $otcChannel->downPaymentPercent()) }}"
+                            class="w-28 rounded-xl border-slate-200 text-sm focus:border-[#06923E] focus:ring-[#06923E]">
+                    </div>
+                    <div class="grid gap-1">
+                        <label for="ewallet_down_payment_percent" class="text-xs font-medium text-slate-700">E-Wallet down payment (%)</label>
+                        <input id="ewallet_down_payment_percent" name="ewallet_down_payment_percent" type="number" min="0.01" max="100" step="0.01" required
+                            value="{{ old('ewallet_down_payment_percent', $ewalletChannel->downPaymentPercent()) }}"
+                            class="w-28 rounded-xl border-slate-200 text-sm focus:border-[#06923E] focus:ring-[#06923E]">
+                    </div>
+                    <button type="submit" class="rounded-xl bg-[#EDC92C] px-4 py-2 text-sm font-semibold text-white hover:bg-[#06923E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#06923E] cursor-pointer">
+                        Save Rates
+                    </button>
+                </form>
+            </div>
         </div>
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs border-collapse">
@@ -127,7 +148,8 @@
                         <th class="py-3.5 px-5">Inventory</th>
                         <th class="py-3.5 px-5">Nightly Rate</th>
                         <th class="py-3.5 px-5">Max Guests</th>
-                        <th class="py-3.5 px-5">50% OTC Deposit</th>
+                        <th class="py-3.5 px-5">{{ $otcChannel->downPaymentPercent() }}% OTC Deposit</th>
+                        <th class="py-3.5 px-5">{{ $ewalletChannel->downPaymentPercent() }}% E-Wallet</th>
                         <th class="py-3.5 px-5">20% Cancel Fee</th>
                         <th class="py-3.5 px-5">80% Guest Refund</th>
                     </tr>
@@ -136,7 +158,9 @@
                     @forelse ($roomTypes as $type)
                         @php
                             $rate = (float) $type->PricePerNight;
-                            $otcDeposit = round($rate * 0.5, 2);
+                            $rateInCentavos = (int) round($rate * 100);
+                            $otcDeposit = $otcChannel->calculateInitialChargeInCentavos($rateInCentavos) / 100;
+                            $ewalletDeposit = $ewalletChannel->calculateInitialChargeInCentavos($rateInCentavos) / 100;
                             $cancelFee = round($otcDeposit * 0.2, 2);
                             $guestRefund = $otcDeposit - $cancelFee;
                         @endphp
@@ -146,12 +170,13 @@
                             <td class="py-3.5 px-5 font-semibold">₱{{ number_format($rate, 2) }}</td>
                             <td class="py-3.5 px-5 font-bold text-slate-900">{{ $type->maxGuest }} {{ Str::plural('Guest', $type->maxGuest) }}</td>
                             <td class="py-3.5 px-5 text-[#06923E] font-semibold">₱{{ number_format($otcDeposit, 2) }}</td>
+                            <td class="py-3.5 px-5 text-[#06923E] font-semibold">₱{{ number_format($ewalletDeposit, 2) }}</td>
                             <td class="py-3.5 px-5 text-rose-600">-₱{{ number_format($cancelFee, 2) }}</td>
                             <td class="py-3.5 px-5 font-bold text-slate-900">₱{{ number_format($guestRefund, 2) }}</td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="py-10 text-center text-slate-400">No room categories recorded.</td>
+                            <td colspan="8" class="py-10 text-center text-slate-400">No room categories recorded.</td>
                         </tr>
                     @endforelse
                 </tbody>

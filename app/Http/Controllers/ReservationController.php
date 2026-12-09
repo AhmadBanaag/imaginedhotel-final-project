@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreReservationRequest;
 use App\Models\Reservation;
 use App\Models\RoomType;
+use App\Services\PaymentService;
 use App\Services\ReservationService;
 use App\Services\RoomSearchService;
 use Illuminate\Http\RedirectResponse;
@@ -13,7 +14,7 @@ use Illuminate\View\View;
 
 class ReservationController extends Controller
 {
-    public function create(RoomSearchService $search): View
+    public function create(RoomSearchService $search, PaymentService $payments): View
     {
         $rates = [
             'single' => 999.0,
@@ -26,7 +27,11 @@ class ReservationController extends Controller
             $rates[$search->resolveSlug($type->name)] = (float) $type->PricePerNight;
         });
 
-        return view('reservations.create', compact('rates'));
+        return view('reservations.create', [
+            'rates' => $rates,
+            'otcPercent' => $payments->otcDownPaymentPercent(),
+            'ewalletPercent' => $payments->ewalletDownPaymentPercent(),
+        ]);
     }
 
     public function confirmation(Request $request): View

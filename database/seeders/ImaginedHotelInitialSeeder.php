@@ -2,6 +2,9 @@
 
 namespace Database\Seeders;
 
+use App\Domain\Payments\EwalletPaymentChannel;
+use App\Domain\Payments\OtcPaymentChannel;
+use App\Models\PaymentMethod;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -64,16 +67,12 @@ class ImaginedHotelInitialSeeder extends Seeder
         }
 
         foreach ([
-            ['name' => 'OTC',      'down_payment_percent' => 50.00],
-            ['name' => 'E-Wallet', 'down_payment_percent' => 100.00],
-        ] as $method) {
-            DB::table('payment_methods')->updateOrInsert(
-                ['name' => $method['name']],
-                [
-                    'down_payment_percent' => $method['down_payment_percent'],
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ]
+            OtcPaymentChannel::METHOD_NAME => OtcPaymentChannel::DEFAULT_DOWN_PAYMENT_PERCENT,
+            EwalletPaymentChannel::METHOD_NAME => EwalletPaymentChannel::DEFAULT_DOWN_PAYMENT_PERCENT,
+        ] as $methodName => $defaultPercent) {
+            PaymentMethod::firstOrCreate(
+                ['name' => $methodName],
+                ['down_payment_percent' => $defaultPercent],
             );
         }
     }

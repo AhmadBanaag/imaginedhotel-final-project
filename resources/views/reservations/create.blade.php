@@ -4,10 +4,12 @@
 @include('components.navbar2')
 
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-25 pb-15" x-data="{
-    roomType: '{{ request('room_type', 'single') }}',
-    checkIn: '{{ request('check_in', date('Y-m-d')) }}',
-    checkOut: '{{ request('check_out', date('Y-m-d', strtotime('+1 day'))) }}',
-    paymentMethod: 'otc',
+    roomType: @js(old('room_type', request('room_type', 'single'))),
+    checkIn: @js(old('check_in', request('check_in', date('Y-m-d')))),
+    checkOut: @js(old('check_out', request('check_out', date('Y-m-d', strtotime('+1 day'))))),
+    paymentMethod: @js(old('payment_method', 'otc')),
+    otcPercent: @js($otcPercent ?? 50),
+    ewalletPercent: @js($ewalletPercent ?? 100),
     rates: @js($rates ?? ['single' => 999, 'double' => 1999, 'family' => 2999, 'deluxe' => 4999]),
     get price() {
         return this.rates[this.roomType] || 999;
@@ -22,11 +24,22 @@
     get totalCost() {
         return this.price * this.nights;
     },
+    depositFor(percent) {
+        const totalInCentavos = Math.round(this.totalCost * 100);
+        const hundredthsOfPercent = Math.round(percent * 100);
+        return Math.round(totalInCentavos * hundredthsOfPercent / 10000) / 100;
+    },
     get otcDeposit() {
-        return Math.round(this.totalCost * 50) / 100;
+        return this.depositFor(this.otcPercent);
     },
     get otcRemaining() {
-        return this.totalCost - this.otcDeposit;
+        return (Math.round(this.totalCost * 100) - Math.round(this.otcDeposit * 100)) / 100;
+    },
+    get ewalletDeposit() {
+        return this.depositFor(this.ewalletPercent);
+    },
+    get ewalletRemaining() {
+        return (Math.round(this.totalCost * 100) - Math.round(this.ewalletDeposit * 100)) / 100;
     }
 }">
     <!-- Header -->
@@ -41,6 +54,8 @@
     <!-- Booking Form Wrapping Both Columns -->
     <form id="reservation-form" action="{{ route('reservations.store') }}" method="POST">
         @csrf
+        <input type="hidden" name="quoted_otc_percent" value="{{ $otcPercent ?? 50 }}">
+        <input type="hidden" name="quoted_ewallet_percent" value="{{ $ewalletPercent ?? 100 }}">
         @if ($errors->any())
             <p role="alert">{{ $errors->first() }}</p>
         @endif
@@ -112,8 +127,8 @@
                             <input type="radio" name="payment_method" value="otc" x-model="paymentMethod" class="mt-1 text-[#EDC92C] focus:ring-[#EDC92C]">
                             <div>
                                 <span class="block text-sm font-bold text-black">Over The Counter (OTC)</span>
-                                <span class="block text-xs text-[#06923E] font-semibold mt-0.5">Pay 50% downpayment (₱<span x-text="otcDeposit"></span>) at the counter to confirm;</span>
-                                <p class="text-xs text-slate-500 mt-1">Remaining 50% balance (₱<span x-text="otcRemaining"></span>) due upon check-in.</p>
+                                <span class="block text-xs text-[#06923E] font-semibold mt-0.5">Pay {{ $otcPercent }}% (₱<span x-text="otcDeposit.toFixed(2)"></span>) at the counter.</span>
+                                <p class="text-xs text-slate-500 mt-1">The remaining {{ round(100 - $otcPercent, 2) }}% (₱<span x-text="otcRemaining.toFixed(2)"></span>) is due at check-in.</p>
                             </div>
                         </label>
 
@@ -122,8 +137,12 @@
                             <input type="radio" name="payment_method" value="ewallet" x-model="paymentMethod" class="mt-1 text-[#EDC92C] focus:ring-[#EDC92C]">
                             <div>
                                 <span class="block text-sm font-bold text-black">E-Wallet (GCash / Maya QR)</span>
-                                <span class="block text-xs text-[#06923E] font-semibold mt-0.5">Submit your reference for verification</span>
-                                <p class="text-xs text-slate-500 mt-1">Pay full amount (₱<span x-text="totalCost"></span>) via online wallet QR.</p>
+                                <span class="block text-xs text-[#06923E] font-semibold mt-0.5">Pay {{ $ewalletPercent ?? 100 }}% (₱<span x-text="ewalletDeposit.toFixed(2)"></span>) via online wallet QR.</span>
+                                @if (($ewalletPercent ?? 100) < 100)
+                                    <p class="text-xs text-slate-500 mt-1">The remaining {{ round(100 - ($ewalletPercent ?? 100), 2) }}% (₱<span x-text="ewalletRemaining.toFixed(2)"></span>) is due at check-in.</p>
+                                @else
+                                    <p class="text-xs text-slate-500 mt-1">Submit your reference for verification.</p>
+                                @endif
                             </div>
                         </label>
                     </div>
@@ -177,14 +196,14 @@
                             <span class="font-semibold text-slate-900"><span x-text="nights"></span> Night(s)</span>
                         </div>
 
-                        <div x-show="paymentMethod === 'otc'" class="space-y-1.5 pt-2 border-t border-slate-100">
+                        <div x-show="paymentMethod === 'otc' || ewalletPercent < 100" class="space-y-1.5 pt-2 border-t border-slate-100">
                             <div class="flex justify-between text-xs text-emerald-700 font-semibold">
-                                <span>50% Downpayment Today</span>
-                                <span>₱<span x-text="otcDeposit"></span></span>
+                                <span x-text="(paymentMethod === 'ewallet' ? ewalletPercent : otcPercent) + '% Down payment'"></span>
+                                <span>₱<span x-text="(paymentMethod === 'ewallet' ? ewalletDeposit : otcDeposit).toFixed(2)"></span></span>
                             </div>
                             <div class="flex justify-between text-xs text-slate-500">
                                 <span>Balance Due at Check-in</span>
-                                <span>₱<span x-text="otcRemaining"></span></span>
+                                <span>₱<span x-text="(paymentMethod === 'ewallet' ? ewalletRemaining : otcRemaining).toFixed(2)"></span></span>
                             </div>
                         </div>
 

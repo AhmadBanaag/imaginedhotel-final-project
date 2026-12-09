@@ -2,14 +2,14 @@
 
 use App\Domain\Billing\StayQuote;
 use App\Domain\Payments\AbstractPaymentChannel;
-use App\Domain\Payments\EWalletPaymentChannel;
+use App\Domain\Payments\EwalletPaymentChannel;
 use App\Domain\Payments\OtcPaymentChannel;
 use App\Domain\Payments\PaymentChannelInterface;
 use Carbon\CarbonImmutable;
 
 it('implements PaymentChannelInterface polymorphically through AbstractPaymentChannel', function () {
     $otc = new OtcPaymentChannel;
-    $ewallet = new EWalletPaymentChannel;
+    $ewallet = new EwalletPaymentChannel;
 
     expect($otc)->toBeInstanceOf(PaymentChannelInterface::class)
         ->and($otc)->toBeInstanceOf(AbstractPaymentChannel::class)
@@ -27,8 +27,19 @@ it('enforces channel invariants against non-positive totals and blank e-wallet r
     expect(fn () => (new OtcPaymentChannel)->calculateInitialChargeInCentavos(0))
         ->toThrow(InvalidArgumentException::class);
 
-    expect(fn () => (new EWalletPaymentChannel)->resolveReference('   '))
+    expect(fn () => (new EwalletPaymentChannel)->resolveReference('   '))
         ->toThrow(InvalidArgumentException::class);
+});
+
+it('rounds a configured fractional deposit to the nearest centavo for both OTC and E-Wallet', function () {
+    $otc = new OtcPaymentChannel(62.5);
+    $ewallet = new EwalletPaymentChannel(62.5);
+
+    expect($otc->calculateInitialChargeInCentavos(99900))->toBe(62438)
+        ->and($ewallet->calculateInitialChargeInCentavos(99900))->toBe(62438);
+
+    expect(fn () => new EwalletPaymentChannel(0))->toThrow(InvalidArgumentException::class);
+    expect(fn () => new EwalletPaymentChannel(101))->toThrow(InvalidArgumentException::class);
 });
 
 it('encapsulates stay dates and nightly rate invariants inside StayQuote', function () {

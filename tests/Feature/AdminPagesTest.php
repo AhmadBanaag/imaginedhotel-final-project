@@ -111,6 +111,6 @@ it('does not expose any receptionist role across admin and auth pages', function
     'admin dashboard' => 'admin.dashboard',
     'admin users' => 'admin.users.index',
     'admin audit trails' => 'admin.audit-trails.index',
-    'signin page' => 'signin',
+    'login page' => 'login',
     'public booking' => 'reservations.create',
 ]);
